@@ -10,3 +10,6 @@ input,textarea{-webkit-user-select:text;user-select:text}
 #instala>div{background:#0b2a21;border-radius:20px;padding:20px;max-width:540px;display:grid;gap:12px;box-shadow:0 0 0 1px #ffffff26}
 #instala ol{margin:0;padding-left:22px;display:grid;gap:7px}
 #instala svg{width:19px;height:19px;vertical-align:-3px}
+/* iPhone, app instalada: el alto que informa no cuenta la barra de estado (--largo lo mide app.js) */
+html.puesta{min-height:calc(100% + env(safe-area-inset-top,0px))}
+@media(orientation:portrait) and (pointer:coarse){html.puesta #mundo{width:var(--largo,100dvh);--sd:calc(env(safe-area-inset-bottom,0px)*.45)}}

@@ -10,6 +10,7 @@
     addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>document.addEventListener('visibilitychange',()=>{if(!document.hidden){aplica();r.update().catch(()=>{})}})).catch(()=>{}));
   }
   if(puesta)navigator.storage?.persist?.().catch(()=>{});
+  if(puesta&&iphone&&!/iPad/.test(navigator.userAgent)&&navigator.platform!=='MacIntel'){const h=document.documentElement;h.classList.add('puesta');h.style.setProperty('--largo',Math.max(screen.width,screen.height)+'px');dispatchEvent(new Event('resize'))}
   // iPhone corta el sonido al salir de la app: vuelve con el primer toque
   addEventListener('pointerdown',()=>{const c=typeof Son!=='undefined'&&Son.ctx;if(c&&c.state!=='running')c.resume().catch(()=>{})},{capture:true,passive:true});
   document.addEventListener('gesturestart',e=>e.preventDefault());

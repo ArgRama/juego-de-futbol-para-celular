@@ -15,7 +15,7 @@ const HABS={
  ritmo:{n:'Cambio de ritmo',d:'Corrés más rápido y más lejos en cada trazo.',q:'corridas con la pelota',m:60},
  frio:{n:'Sangre fría',d:'Los penales salen mucho más precisos.',q:'penales convertidos',m:4}};
 Object.assign(METAS,{duo:'20 goles entre vos y tu amigo',debutduo:'Debutar en Primera los dos',goleador:'Ser goleador del torneo en Primera',copa:'Ganar la Copa Argentina',libertadores:'Ganar la Libertadores'});
-ACTS.push({id:'duo',g:'vida',n:'Tu amigo',d:'Paredes en la plaza hasta que se corta la luz',en:-6});
+ACTS.push({id:'duo',g:'vida',n:'Tu amigo',d:'Paredes hasta que se corta la luz',en:-6});
 const NOMB=['Tomás','Franco','Matías','Lucas','Agustín','Valentín','Ramiro','Facundo','Ian','Gonzalo','Luciano','Elías','Emiliano','Dylan','Maximiliano','Alan','Iván','Leandro'],APE=['Acuña','Bustos','Cáceres','Domínguez','Escobar','Farías','Godoy','Herrera','Ibarra','Juárez','Leiva','Maidana','Navarro','Ocampo','Pereyra','Quiroz','Ríos','Sandoval','Toledo','Villalba'];
 const nombreAzar=eu=>eu?pick(LIGAS[eu].nom)+' '+pick(LIGAS[eu].ape):pick(NOMB)+' '+pick(APE);
 const lookAzar=()=>({piel:pick(PIEL),pelo:pick(PELO.slice(0,5)),peinado:pick(Object.keys(PEINADOS)),extra:pick(['nada','nada','nada','pecas','arito','vincha']),botin:pick(BOTINES)});

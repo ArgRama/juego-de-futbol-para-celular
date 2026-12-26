@@ -93,8 +93,8 @@ const ACTS = [
  {id:'escuela',g:'vida',n:'Estudiar',d:'El secundario no se aprueba solo',en:-7},
  {id:'familia',g:'vida',n:'Familia',d:'Mates y una mano en casa',en:5},
  {id:'amigos',g:'vida',n:'Amigos',d:'La esquina, la play, el fulbito',en:-4},
- {id:'changa',g:'vida',n:'Changa',d:'Descargar camiones por unos pesos',en:-20},
- {id:'dt',g:'vida',n:'Hablar con el DT',d:'Quedarte después y preguntar qué te falta',en:-5},
+ {id:'changa',g:'vida',n:'Changa',d:'Descargar camiones',en:-20},
+ {id:'dt',g:'vida',n:'Charla con DT',d:'Preguntarle qué te falta',en:-5},
  {id:'grupo',g:'vida',n:'Vestuario',d:'Asado con los compañeros',en:-5},
  {id:'pareja',g:'vida',n:'Pareja',d:'Una salida tranquila',en:3},
 ];

@@ -261,3 +261,12 @@ tr.yo{background:#12573b}tr.yo td:first-child{border-radius:7px 0 0 7px}tr.yo td
 .barp{position:absolute;top:8px;left:calc(10px + var(--si,0px));display:flex;gap:7px;z-index:2}.barp button{border:0;border-radius:11px;background:#071120eb;box-shadow:inset 0 0 0 1px #ffffff2b;min-height:42px;padding:6px 14px;font-weight:700;color:var(--sua)}.barp button.x{background:#14603f;color:#fff}
 .djs{display:grid;gap:7px}.dj{background:#ffffff0d;border-radius:9px;padding:7px 10px;display:grid;gap:3px}.dj.x{background:#14603f}.dj b{font:700 18px/1 var(--ti)}.dj span{font-size:13px;line-height:1.3}.dj i{height:4px;border-radius:3px;background:linear-gradient(90deg,#3f78c4 var(--v),#ffffff1c var(--v))}
 .mnu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.mnu .b{font-size:19px;min-height:48px;padding:6px 10px}
+/* vida personal: filas de 3, con el ícono al costado para que entren sin apretarse */
+.acts em{white-space:nowrap;flex:none}
+.casa.sem.abierta:has(.acts.vida){grid-template-columns:calc(70px + var(--si)) minmax(140px,18.5cqw) minmax(0,1fr)}
+.sem.abierta .med:has(.acts.vida){padding-bottom:12px;gap:10px}.sem.abierta .acts.vida{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:1fr;gap:9px;--fa:min(150px,(100cqh - 88px)/2)}.sem.abierta .acts.vida:has(>:nth-child(7)){--fa:max(88px,(100cqh - 98px)/3)}
+.sem.abierta .acts.vida button{min-height:calc(var(--fa));padding:8px 10px;grid-template-columns:34px minmax(0,1fr);grid-template-rows:auto auto auto;align-content:center;gap:2px 8px}
+.sem.abierta .acts.vida .top{display:contents}.sem.abierta .acts.vida .top .ic{grid-area:1/1/3/2;width:34px;height:34px;padding:6px;align-self:center}
+.sem.abierta .acts.vida b{grid-area:1/2;font-size:19.5px;margin:0;align-self:end}.sem.abierta .acts.vida em{grid-area:2/2;font-size:14px}.sem.abierta .acts.vida button>span:last-child{grid-area:3/1/4/3;font-size:14px;line-height:1.2;margin-top:4px;hyphens:manual;overflow-wrap:normal}
+.acts.vida+.chico{display:none}
+@container (max-width:780px){.sem.abierta .acts.vida b{font-size:18.5px}.sem.abierta .acts.vida button>span:last-child{font-size:13px}.sem.abierta .acts.vida button{padding:7px 9px}}
