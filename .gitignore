@@ -1,0 +1,11 @@
+# lo genera app-iphone/armar.py
+app-iphone/pibe-de-barrio/
+app-iphone/pibe-de-barrio.zip
+# capturas y servidor de las pruebas
+pruebas/v2/
+pruebas/set/
+pruebas/web/
+node_modules/
+__pycache__/
+.DS_Store
+.env*
