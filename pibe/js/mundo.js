@@ -29,6 +29,7 @@ const avisa=(s,h,t,x)=>(s.avisos??=[]).push({h,t,...x});
 
 // completa lo que falta en partidas viejas o nuevas
 function ponerAlDia(s){
+  if(s.pareja==='Cami')s.pareja='Cande';
   s.xp??={};s.eq??=[];s.pend??=[];s.avisos??=[];s.am??=0;s.sus??=0;s.sel??={pj:0,g:0};s.tar??={am:0,ro:0};
   if(s.club&&!s.riv)s.riv={nom:pick(COMPAS),look:lookAzar(),m:Math.min(80,media(s)+rnd(1,4)),tal:rnd(.93,1.12),rel:45,club:s.club,cat:s.cat,num:9,deb:s.edad>=21&&s.cat===7?s.edad:0,duelo:[0,0],t:{g:0}};
   if(s.duo){s.duo.m0??=s.duo.m;s.duo.jd??={};s.duo.ent??=0}if(s.club&&!s.prog?.length)punto(s);

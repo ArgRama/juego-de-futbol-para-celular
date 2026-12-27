@@ -91,7 +91,7 @@ const EVENTOS = [
  {t:'Decir que no',f:{ami:-6,cab:.5},r:'"Cambiaste." Puede ser.'},
  {t:'Armar la canchita del barrio',f:{pl:-700,ami:15,an:9,hin:4,ag:['canchita2',50]},r:'Arcos de verdad, con red. El primer día hay cuarenta pibes.'}]},
 {id:'amor',q:'Alguien en la tribuna',e:[18,30],u:1,c:s=>!s.pareja,t:'En el cumpleaños de un amigo te ponés a hablar con alguien que no sabe nada de fútbol. Hacía meses que no te reías así.',o:[
- {t:'Invitar a Cami a tomar un helado',f:{an:11,pareja:'Cami',par:55},r:'Te pregunta qué es un offside. Se lo explicás con el servilletero.'},
+ {t:'Invitar a Cande a tomar un helado',f:{an:11,pareja:'Cande',par:55},r:'Te pregunta qué es un offside. Se lo explicás con el servilletero.'},
  {t:'Invitar a Nico a tomar un helado',f:{an:11,pareja:'Nico',par:55},r:'Te pregunta qué es un offside. Se lo explicás con el servilletero.'},
  {t:'Ahora no es el momento',f:{cab:.6,an:-2},r:'Mañana entrenás temprano. Te vas pensando igual.'}]},
 {id:'pareja1',q:'"Nunca estás"',e:[18,34],c:s=>s.pareja&&s.par<45,t:s=>`${s.pareja} te espera con la cena fría. Otra vez.`,o:[
