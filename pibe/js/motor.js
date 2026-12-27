@@ -11,6 +11,14 @@ const media=s=>Object.entries(PUESTOS[s.puesto].w).reduce((t,[k,w])=>t+s.a[k]*w,
 // nivel que pide un club para una categoría
 const need=(cat,niv)=>[30,36,42,48,54,59,64,69][cat]+(niv-3)*2.6;
 const nec=(s,cat=s.cat)=>need(cat,CLUB[s.club].niv);
+// ---- subir antes de tiempo ----
+const catEdad=e=>cl(e-14,0,6);
+// promedio de tus últimos cinco partidos en esta categoría (null si jugaste menos de tres)
+const forma=s=>s.fo?.length>2?s.fo.reduce((a,b)=>a+b,0)/s.fo.length:null;
+// cuántos puntos de nivel te perdonan por cómo venís jugando
+const alza=(s,p=forma(s))=>p===null?0:cl((p-6.45)*10,0,15);
+const adelantado=s=>s.cat===7?s.edad<23:s.cat>catEdad(s.edad);
+const merece=(s,c)=>c<=7&&s.edad>=(c===7?16:c===6?15:14)&&s.cf>=55&&media(s)+alza(s)>=nec(s,c);
 
 function nuevo(d){
   const s={v:1,nom:d.nom,apodo:d.apodo,barrio:d.barrio,pierna:d.pierna,num:d.num,look:d.look,puesto:d.puesto,origen:d.origen,hincha:d.hincha,sueno:d.sueno,
@@ -31,7 +39,7 @@ function ofertasIniciales(s){
 }
 function fichar(s,id,cat){
   const antes=s.club;
-  s.club=id;s.cat=cat;s.cf=id===s.hincha?46:42;s.ves=40;s.hin=s.clubes[id]?.hin||0;s.dt=elegirDT(s);s.comp=pick(COMPAS);
+  s.club=id;s.cat=cat;s.fo=[];s.cf=id===s.hincha?46:42;s.ves=40;s.hin=s.clubes[id]?.hin||0;s.dt=elegirDT(s);s.comp=pick(COMPAS);
   s.clubes[id]??={pj:0,g:0,hin:0};
   if(id===s.sueno)meta(s,'sueno');
   if(cat>=6)meta(s,'contrato');
@@ -60,7 +68,7 @@ const poisson=l=>{let k=0,p=Math.exp(-l),q=p,u=Math.random();while(u>q&&k<9){k++
 function rol(s){
   if(s.les>0)return{r:'les',n:'Lesionado',d:`Te ${s.les>1?'faltan':'falta'} ${s.les} fecha${s.les>1?'s':''}`};
   if(s.sus>0)return{r:'sus',n:'Suspendido',d:`Te ${s.sus>1?'faltan':'falta'} ${s.sus} fecha${s.sus>1?'s':''}`};
-  const x=s.cf+(media(s)-nec(s))*2.4+(s.en<30?-14:0)-(rivalAca(s)?cl((s.riv.m-media(s))*.9,-5,6):0);
+  const dn=media(s)-nec(s),x=s.cf+dn*(dn<0&&adelantado(s)?1:2.4)+(s.en<30?-14:0)-(rivalAca(s)?cl((s.riv.m-media(s))*.9,-5,6):0);
   if(x>=60)return{r:'tit',n:'Titular',d:'El DT te pone de entrada'};
   if(x>=32)return{r:'sup',n:'Suplente',d:'Entrás en el segundo tiempo'};
   return{r:'afu',n:'No convocado',d:'Hoy no estás en la lista'};
@@ -113,7 +121,9 @@ function ganancia(s,k,mult=1){
   const e=s.edad,ed=e<18?1.2:e<23?1:e<28?.55:.2;
   const club=.88+CLUB[s.club].niv*.05,bot=s.tiene.bot2?1.16:s.tiene.bot1?1.07:1;
   const anim=.75+s.an/240,cans=(s.en<40?.72:1)*(enEuropa(s)&&s.cer<25?.88:1);
-  return CRECE*Math.pow(1-s.a[k]/104,1.25)*ed*club*bot*anim*cans*mult;
+  // rodeado de más grandes se aprende más rápido
+  const alto=adelantado(s)?1+cl((nec(s)-media(s))*.025,0,.3):1;
+  return alto*CRECE*Math.pow(1-s.a[k]/104,1.25)*ed*club*bot*anim*cans*mult;
 }
 const LINEAS={descanso:['Dormís diez horas. Te despertás sin saber qué día es.','Siesta con ventilador. Nadie te jode.'],escuela:['Resolvés dos guías en la mesa de la cocina.','Entendiste el tema. Bueno, la mitad.'],familia:['Arreglan juntos la canilla que goteaba hace un año.','Ravioles, sobremesa y la tele de fondo.'],amigos:['Fulbito en la calle, dos buzos de arco.','Se ríen de lo mismo que se reían a los ocho.'],changa:['Doscientas bolsas de cemento. Te duelen las manos.','Te pagan en el día y te guardás un alfajor.'],dt:['"Perfilate antes de recibir." Lo anotás.','Te muestra en la pizarra lo que quiere de vos.'],grupo:['Te toca prender el fuego. Aprobado.','Te cargan toda la noche. Eso es bueno.'],pareja:['Caminan sin rumbo y sin hablar de fútbol.','Una peli mala y pochoclos.']};
 // un punto en la historia del jugador: edad, nivel, lo que pedían y las seis características
@@ -188,7 +198,7 @@ function terminarPartido(s,p){
   s.nuevas=[];
   if(p.juega){
     nota=notaDe(p,s);
-    s.t.pj++;s.t.g+=p.g;s.t.as+=p.as;s.t.sum+=nota;s.tot.pj++;s.tot.g+=p.g;s.tot.as+=p.as;
+    s.t.pj++;s.t.g+=p.g;s.t.as+=p.as;s.t.sum+=nota;(s.fo??=[]).push(nota);if(s.fo.length>5)s.fo.shift();s.tot.pj++;s.tot.g+=p.g;s.tot.as+=p.as;
     const k=s.clubes[s.club];k.pj++;k.g+=p.g;
     s.cf=cl(s.cf+(nota-6.35)*3.6+(p.con||0)*1.2);
     let an=(nota-6)*4.5+dif*1.2;if(an<0)an*=s.tiene.psico?.5:1-s.a.cab/250;
@@ -235,9 +245,8 @@ function avanzar(s,p){
   if(s.cat>=6)meta(s,'contrato');
   if(s.edad>=30){s.a.vel=cl(s.a.vel-.14*(s.edad-28),1);s.a.fis=cl(s.a.fis-.08*(s.edad-28),1)}
   // ascenso en plena temporada
-  const m=media(s);
-  if(s.fecha<FECHAS&&s.fecha%5===0&&s.cat<7&&s.cf>=62&&s.edad>=(s.cat>=5?16:14)&&m>=nec(s,s.cat+1)-(s.cat>=5?1:0)){
-    s.cat++;s.cf=44;s.dt=elegirDT(s);s.an=cl(s.an+12);av.push({k:'sube',cat:s.cat});
+  if(s.fecha<FECHAS&&s.fecha%4===0&&merece(s,s.cat+1)){
+    s.cat++;s.cf=56;s.fo=[];s.dt=elegirDT(s);s.an=cl(s.an+12);av.push({k:'sube',cat:s.cat});
   }
   verCinta(s);
   if(s.fecha>=FECHAS)s.fin=cierre(s);else ponerCita(s);
@@ -257,11 +266,17 @@ function cierre(s){
   }
   s.edad++;
   if(s.edad===18&&s.flags.repitio&&s.esc>=55){meta(s,'secundario');r.notas.push('Rendiste las previas de noche y te recibiste igual.')}
-  let cat=s.cat<6?Math.max(s.cat,Math.min(6,s.edad-14)):s.cat;
-  if(s.cat===6&&(s.edad>=23||m>=nec(s,7)-1&&s.cf>=50))cat=7;
+  let cat=s.cat<6?Math.max(s.cat,catEdad(s.edad)):s.cat;const base=cat;
+  // si la rompiste, te saltean categorías
+  while(cat<7&&cat<base+2&&merece(s,cat+1))cat++;
+  if(cat>base);
+  else if(s.cat===6&&(s.edad>=23||m>=nec(s,7)-1&&s.cf>=50))cat=7;
   else if(s.cat===5&&m>=nec(s,6)-1&&s.cf>=50)cat=6;
   const piso=nec(s,cat)-(cat>=6?5:7);
-  r.libre=m<piso||s.cf<20;
+  r.libre=m<piso||s.cf<20;r.salto=cat>base;
+  // al que subieron antes de tiempo no lo dejan libre: si no hizo pie, vuelve a jugar con los suyos
+  if(cat===s.cat&&(cat===7?s.edad<23&&!enEuropa(s):cat>catEdad(s.edad))){r.libre=false;if(s.cf<30||m<piso&&prom<6.3){cat=cat===7?6:catEdad(s.edad);r.baja=true;s.cf=Math.max(s.cf,50)}}
+  else if(r.salto)r.libre=false;
   r.cat2=cat;r.motivo=m<piso?`Tu nivel es ${Math.round(m)} y para la ${nomCat(cat,s.club)} esperan al menos ${Math.ceil(piso)}.`:'El cuerpo técnico no confía en vos.';
   if(s.rep?.ch&&s.pl>400&&Math.random()<.5){s.robo=Math.round(s.pl*.3);s.pl-=s.robo;s.pend.push({id:'repfalla',t:reloj(s)})}
   s.fin0=r;r.of=enEuropa(s)?ofertasAlla(s,r.libre,prom):ofertas(s,r.libre,prom);
@@ -274,8 +289,8 @@ function ofertas(s,libre,prom){
   const m=media(s),o=[];
   const catPara=c=>{
     if(s.edad>=23)return m>=need(7,c.niv)-5?7:-1;
-    let k=Math.min(6,s.edad-14);if(m>=need(7,c.niv)-1&&s.edad>=17)k=7;
-    return m>=need(k,c.niv)-(k>=6?4:5)?k:-1;
+    let k=libre?catEdad(s.edad):Math.max(s.fin0?.cat2??0,catEdad(s.edad));const A=libre?0:alza(s);if(m+A>=need(7,c.niv)-1&&s.edad>=17)k=7;
+    return m+A>=need(k,c.niv)-(k>=6?4:5)?k:-1;
   };
   for(const c of mezcla(CLUBES)){
     if(c.id===s.club)continue;
@@ -288,6 +303,6 @@ function ofertas(s,libre,prom){
   const top=o.slice(0,1),resto=mezcla(o.slice(1)).slice(0,(libre?2:1)+(s.con?.cla?1:0));
   return[...top,...resto];
 }
-function seguir(s){const c=s.fin.cat2,sub=c!==s.cat;s.cat=c;s.cf=cl(s.cf*.55+20);if(sub){s.dt=elegirDT(s);s.comp=pick(COMPAS)}if(c>=6)meta(s,'contrato');s.en=90;temporada(s)}
+function seguir(s){const c=s.fin.cat2,sub=c!==s.cat;s.cat=c;s.cf=cl(s.cf*.55+(s.fin.salto?26:20));if(sub){s.fo=[];s.dt=elegirDT(s);s.comp=pick(COMPAS)}if(c>=6)meta(s,'contrato');s.en=90;temporada(s)}
 function cambiar(s,o){s.en=90;fichar(s,o.club,o.cat)}
 function comprar(s,id){const i=TIENDA.find(x=>x.id===id);if(s.pl<i.p||s.tiene[id]&&!i.rep||i.rep&&s.usado?.[id]===s.edad)return false;s.pl-=i.p;if(i.rep)(s.usado??={})[id]=s.edad;s.tiene[id]=1;if(id==='casa'){s.nuevas=[];meta(s,'casa');s.fam=100;s.an=100}if(id==='auto')s.ami=cl(s.ami-4);return i.fx?aplicar(s,i.fx):[]}

@@ -62,7 +62,7 @@ class Escena{
     this.matas=Array.from({length:150},()=>({x:rnd(-46,1),y:rnd(-33,33),h:rnd(.14,.3),o:Math.random()<.5}))}
   // ---------- cámara ----------
   camara(){const Y=this.yaw??-Math.PI/2,I=this.inc??.56,s=Math.sin(Y),c=Math.cos(Y),si=Math.sin(I),ci=Math.cos(I),D=this.dist||95,f=this.foco;this.F=D*(this.zoom||this.W/30);
-    this.f=[ci*s,ci*c,-si];this.r=[c,-s,0];this.u=[si*s,si*c,ci];this.C=[f.x-this.f[0]*D,f.y-this.f[1]*D,-this.f[2]*D]}
+    this.f=[ci*s,ci*c,-si];this.r=[c,-s,0];this.u=[si*s,si*c,ci];this.C=[f.x-this.f[0]*D,f.y-this.f[1]*D,(f.z||0)-this.f[2]*D]}
   P(x,y,z=0){const a=x-this.C[0],b=y-this.C[1],c=z-this.C[2],f=this.f,r=this.r,u=this.u,d=Math.max(1,a*f[0]+b*f[1]+c*f[2]),k=this.F/d;return{x:this.W/2+(a*r[0]+b*r[1])*k,y:this.H/2-(a*u[0]+b*u[1]+c*u[2])*k,d,m:k}}
   rayo(sx,sy){const X=(sx-this.W/2)/this.F,Y=(this.H/2-sy)/this.F;return[0,1,2].map(i=>this.f[i]+this.r[i]*X+this.u[i]*Y)}
   piso(sx,sy){const d=this.rayo(sx,sy),t=d[2]<-.02?-this.C[2]/d[2]:80;return{x:this.C[0]+d[0]*t,y:this.C[1]+d[1]*t}}
