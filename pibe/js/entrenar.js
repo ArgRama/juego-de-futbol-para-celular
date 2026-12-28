@@ -4,7 +4,7 @@ const EJ={
  def:{t:'Al ángulo',d:'Deslizá desde la pelota hasta el blanco. El muñeco se mueve y tapa.',n:5},
  gam:{t:'Slalom',d:'Deslizá hacia arriba o abajo para cambiar de carril y esquivar los conos.',n:12},
  pas:{t:'Al vacío',d:'Tocá el lugar al que va a llegar tu compañero, no donde está. Cuidado con los muñecos.',n:5},
- vel:{t:'Pique corto',d:'Esperá el verde. Después tocá izquierda y derecha, alternando, lo más rápido que puedas.',n:1},
+ vel:{t:'Pique corto',d:'Esperá el verde. Después alterná izquierda y derecha lo más rápido que puedas. Vale tocar en cualquier parte de cada mitad.',n:1},
  fis:{t:'Barra',d:'Mantené apretado para levantar y soltá en la zona verde. Son seis repeticiones.',n:6},
  cab:{t:'Pizarrón',d:'Mirá por dónde pasa la jugada y repetila tocando a los jugadores en orden.',n:3}};
 class Practica{
@@ -12,6 +12,8 @@ class Practica{
     const E=this.E=Object.create(Escena.prototype);Object.assign(E,{cv,c:cv.getContext('2d'),t:0,foco:{x:0,y:0},ents:[],b:{x:0,y:0,z:0},J:null,amb:null,sinNombre:true});
     this.s=s;this.id=id;this.a=s.a[id.slice(0,3)];this.cans=s.en<40?.82:1;this.pts=[];this.alPunto=alPunto;this.cart='';
     E.vestir(CLUB[s.club],CLUB[rival(s).id],s,true);E.mide();this.ro=new ResizeObserver(()=>E.mide());this.ro.observe(cv);
+    // sin esto el iPhone se guarda los toques rápidos por si son un gesto suyo
+    this.tq0=e=>{if(e.cancelable)e.preventDefault()};cv.addEventListener('touchstart',this.tq0,{passive:false});
     cv.onpointerdown=e=>{e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}if(!this.va)return;const p=E.pt(e);this.tr=[p];this.baja?.(p)};
     cv.onpointermove=e=>{if(this.tr){const p=E.pt(e);this.tr.push(p);this.mueve?.(this.tr)}};
     cv.onpointerup=cv.onpointercancel=()=>{const t=this.tr;this.tr=null;if(t&&this.va)this.sube?.(t)};
@@ -23,7 +25,7 @@ class Practica{
     if(this.cart){c.font='800 46px "Saira Condensed",sans-serif';c.textAlign='center';c.lineWidth=9;c.strokeStyle='rgba(4,10,16,.8)';c.fillStyle='#fff';const y=E.H*(this.cy||.42);c.strokeText(this.cart,E.W/2,y);c.fillText(this.cart,E.W/2,y)}
     if(this.cartT>0&&(this.cartT-=dt)<=0)this.cart=''}
   empezar(){this.va=true;Son.silbato();return new Promise(r=>this.res=r)}
-  cerrar(){this.viva=false;this.ro.disconnect();removeEventListener('keydown',this.kd);removeEventListener('keyup',this.ku)}
+  cerrar(){this.viva=false;this.E.cv.removeEventListener('touchstart',this.tq0);this.ro.disconnect();removeEventListener('keydown',this.kd);removeEventListener('keyup',this.ku)}
   dice(t,s=.7){this.cart=t;this.cartT=s}
   punto(v,t){this.pts.push(v);this.alPunto?.(this.pts);if(t)this.dice(t);if(v>.8)Son.tono(660,.14,'triangle',.14,990);else if(v<.2)Son.tono(170,.2,'triangle',.14,90);else Son.tono(440,.12,'triangle',.12)}
   fin(p){if(!this.va)return;this.va=false;const s=p??this.pts.reduce((a,b)=>a+b,0)/this.pts.length;setTimeout(()=>this.res(cl(s,0,1)),850)}
@@ -82,7 +84,7 @@ class Practica{
   ini_vel(){Object.assign(this.E,{yaw:0,inc:.3,dist:20});this.yo=this.muneco(0,0,{yo:1});this.ri=this.muneco(0,2.3,{id:12});this.v=0;this.pie=0;this.luz=rnd(1.3,2.8);this.tt=0;this.tr2=0}
   baja_vel(p){this.pisa(p.x<this.E.W/2?-1:1)}
   tecla_vel(k){if(k==='l')this.pisa(-1);if(k==='r')this.pisa(1)}
-  pisa(l){if(this.luz>0){if(!this.ant){this.ant=1;this.castigo=.5;this.dice('Te adelantaste',.8);Son.tono(170,.2,'triangle',.14,90)}return}if(this.castigo>0||this.tu)return;this.br=[l,.12];if(l===this.pie){this.v*=.72;return}this.pie=l;this.v+=1.02;Son.tono(l<0?190:220,.04,'triangle',.08)}
+  pisa(l){if(this.luz>0){if(!this.ant){this.ant=1;this.castigo=.5;this.dice('Te adelantaste',.8);Son.tono(170,.2,'triangle',.14,90)}return}if(this.castigo>0||this.tu)return;this.br=[l,.12];if(l===this.pie){this.v+=.45;return}this.pie=l;this.v+=1.02;Son.tono(l<0?190:220,.04,'triangle',.08)}
   paso_vel(dt){const y=this.yo,r=this.ri,M=40;if(this.br)this.br[1]-=dt;if(this.luz>0){if((this.luz-=dt)<=0){this.dice('¡Ya!',.5);Son.silbato()}return}
     this.castigo=Math.max(0,(this.castigo||0)-dt);this.tt+=dt;if(!this.tu)this.v*=Math.exp(-.92*dt);else this.v*=Math.exp(-2*dt);y.x+=this.v*dt;y.vx=this.v;y.fa+=dt*(1+this.v*2.1);
     const vr=6+this.a*.022;if(this.tt>.25)this.rv=(this.rv||0)+(vr-(this.rv||0))*Math.min(1,dt*2.6);if(this.tj)this.rv*=Math.exp(-3*dt);r.x+=(this.rv||0)*dt;r.vx=this.rv||0;r.fa+=dt*(1+(this.rv||0)*2.1);
@@ -93,7 +95,7 @@ class Practica{
     for(let i=0;i<8;i++)for(let j=0;j<2;j++)E.poli([[40+j*.4,-1.4+i*.6375],[40.4+j*.4,-1.4+i*.6375],[40.4+j*.4,-.7625+i*.6375],[40+j*.4,-.7625+i*.6375]],(i+j)%2?'#fff':'#0a0f16');
     for(const e of[this.ri,y])E.sombra(e);this.orden([[y.x,y.y,()=>E.figura(y)],[this.ri.x,this.ri.y,()=>E.figura(this.ri)]]);
     const bx=W/2,by=64;c.fillStyle='#050b12e6';c.beginPath();c.roundRect(bx-46,by,92,38,12);c.fill();c.fillStyle=this.luz>0?'#d64a63':'#3a1520';c.beginPath();c.arc(bx-20,by+19,11,0,7);c.fill();c.fillStyle=this.luz>0?'#12382a':'#46e08f';c.beginPath();c.arc(bx+20,by+19,11,0,7);c.fill();
-    for(const l of[-1,1]){const x=l<0?74:W-74,on=this.br&&this.br[0]===l&&this.br[1]>0,to=this.va&&this.luz<=0&&this.pie!==l;c.globalAlpha=to?.95:.5;c.fillStyle=on?'#46e08f':'#125a3d';c.beginPath();c.arc(x,H-72,on?46:50,0,7);c.fill();c.strokeStyle='#ffffff88';c.lineWidth=3;c.stroke();c.fillStyle='#fff';c.font='700 19px "Saira Condensed",sans-serif';c.textAlign='center';c.fillText(l<0?'Izquierda':'Derecha',x,H-66);c.globalAlpha=1}}
+    for(const l of[-1,1])this.boton(l,this.br&&this.br[0]===l&&this.br[1]>0,this.va&&this.luz<=0&&this.pie!==l)}
 
   // ===== Físico: levantar y soltar a tiempo =====
   ini_fis(){Object.assign(this.E,{yaw:0,inc:.12,dist:14,foco:{x:0,y:0}});this.yo=this.muneco(0,0,{yo:1,h:-Math.PI/2,lev:0});this.lv=0;this.sig_fis()}

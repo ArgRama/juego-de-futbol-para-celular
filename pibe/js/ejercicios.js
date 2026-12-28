@@ -19,7 +19,8 @@ const tocaHoy=(s,id)=>{const l=VAR[id];return l[(l.indexOf(s.ejv?.[id]??(s.rec?.
 Object.assign(Practica.prototype,{
   // ----- ayudas -----
   texto(t,x,y,px=20,col='#fff'){const c=this.E.c;c.font=`800 ${px}px "Saira Condensed",sans-serif`;c.textAlign='center';c.lineWidth=5;c.strokeStyle='rgba(4,10,16,.8)';c.fillStyle=col;c.strokeText(t,x,y);c.fillText(t,x,y)},
-  boton(l,on,fuerte){const E=this.E,c=E.c,x=l<0?74:E.W-74,y=E.H-72;c.globalAlpha=fuerte?.95:.55;c.fillStyle=on?'#46e08f':'#125a3d';c.beginPath();c.arc(x,y,on?46:50,0,7);c.fill();c.strokeStyle='#ffffff88';c.lineWidth=3;c.stroke();c.fillStyle='#fff';c.font='700 19px "Saira Condensed",sans-serif';c.textAlign='center';c.fillText(l<0?'Izquierda':'Derecha',x,y+6);c.globalAlpha=1},
+  // lejos de los bordes: ahí el teléfono demora los toques
+  boton(l,on,fuerte){const E=this.E,c=E.c,r=Math.min(66,E.H*.17),x=E.W/2+l*(E.W/2-Math.max(r+30,E.W*.14)),y=E.H*.68;c.globalAlpha=on?1:fuerte?.92:.5;c.fillStyle=on?'#46e08f':'#125a3d';c.beginPath();c.arc(x,y,on?r-5:r,0,7);c.fill();c.strokeStyle='#ffffff88';c.lineWidth=3;c.stroke();c.fillStyle='#fff';c.font='700 21px "Saira Condensed",sans-serif';c.textAlign='center';c.fillText(l<0?'Izquierda':'Derecha',x,y+7);c.globalAlpha=1},
   alto(z,x,y,f){const E=this.E,c=E.c;c.save();c.translate(0,E.P(x,y,z).y-E.P(x,y,0).y);f();c.restore()},
   arco(c,W,H){const E=this.E;this.campo(c,W,H,-30,10,-40,40,10,0);E.li([[0,-30],[0,30]]);E.li([[0,-9.16],[-5.5,-9.16],[-5.5,9.16],[0,9.16]]);E.li([[-16.5,-20],[-16.5,20]]);E.arcoD()},
   diana(y,z){const E=this.E,r=.62+Math.sin(E.t*5)*.03;for(const[k,o]of[[1,'#8ff0c055'],[.62,'#8ff0c0aa'],[.28,'#ffffff']]){const p=[];for(let i=0;i<20;i++)p.push([0,y+Math.cos(i*.3142)*r*k,z+Math.sin(i*.3142)*r*k]);E.poli(p,o)}},
