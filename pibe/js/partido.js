@@ -203,13 +203,16 @@ class Escena{
     const sal=Math.abs(q.x),vel=(2.25+lvl*.039)*(1-Math.abs(cur)*.06),rea=pen?.1:.35-lvl*.0023+(J.o.tipo==='libre'&&J.n.acc<2?.21:0),ym=q.y,alc=Math.min((2.6+lvl*.006)*(1-Math.abs(cur)*.03),Math.max(0,T-rea)*vel+.95)+Math.max(0,sal-1)*.27-Math.max(0,tz-1.6)*.65,te=de?cl(this.hab(de).def*.5+this.hab(de).cab*.5,1,99):50;
     // si le va al cuerpo, la tapa siempre
     const uc=cl(1-sal/Math.max(1,Math.abs(b.x)),.3,1),tc=uc*T,rs=tz<.5&&b.z<.5,zc=rs?b.z+(tz-b.z)*uc:b.z+(tz-b.z+4.9*T*T)/T*tc-4.9*tc*tc,cuerpo=Math.abs(b.y+(ty-b.y)*uc+cur*4*uc*(1-uc)-ym)<.72&&zc<2.05;
-    const den=Math.abs(ty)<3.58&&tz<2.36,palo=!den&&Math.abs(ty)<3.82&&tz<2.62,lado=(Math.random()<((q.per?.t==='penales'?.12:0)+.5-te*.003)?Math.sign(ty-q.y)||1:pick([-1,1]))*2.6,ata=den&&(pen?Math.abs(q.y+lado-ty)<(q.per?.t==='penales'?.4:0)+1.42-te*.0055&&tz<1.9:Math.abs(ty-ym)<=alc||cuerpo);
-    J.tiro={x0:b.x,y0:b.y,z0:b.z,ty,tz,T,cur,t:0,ras:tz<.5&&b.z<.5,vz:(tz-b.z+4.9*T*T)/T,r:ata?'atajada':den?'gol':palo?'palo':'afuera',uf:ata?cl(1-(sal+.25)/Math.abs(b.x),.3,1):1,rea,vel,hacia:pen?q.y+lado:cl(ty,-3.5,3.5),qy:q.y,mate};this.vuelo()}
+    const den=Math.abs(ty)<3.58&&tz<2.36,palo=!den&&Math.abs(ty)<3.82&&tz<2.62,V=pen&&this.volada(ty,te),ata=den&&(pen?hip(ty-cl(ty,Math.min(V.a,V.y),Math.max(V.a,V.y)),(tz-V.z)*1.05)<V.r:Math.abs(ty-ym)<=alc||cuerpo);
+    J.tiro={x0:b.x,y0:b.y,z0:b.z,ty,tz,T,cur,t:0,ras:tz<.5&&b.z<.5,vz:(tz-b.z+4.9*T*T)/T,r:ata?'atajada':den?'gol':palo?'palo':'afuera',uf:ata?cl(1-(sal+.25)/Math.abs(b.x),.3,1):1,rea,vel,hacia:pen?V.y:cl(ty,-3.5,3.5),qy:q.y,mate};this.vuelo()}
+  // en los penales el arquero elige antes: un lado (o quedarse), cuánto se estira y a qué altura. Ataja solo si llega
+  volada(ty,te){const q=this.arq,es=q.per?.t==='penales',lvl=this.J.o.lvl,u=Math.random(),s=Math.sign(ty-q.y)||1;const queda=u<.25,ad=Math.random()<.5+(es?.12:0)+(lvl-55)*.001-te*.0008;
+    const l=queda?0:ad?s:-s;return{a:q.y+l*.95,y:q.y+l*rnd(1.65,2.5),z:queda?.95:rnd(.25,1.45),r:.86+lvl*.0015-te*.0012+(es?.13:0)}}
   // planea la volada: si ataja, los guantes llegan a la pelota en el momento del contacto; si es gol, no la tocan
   vuelo(){const s=this.J.tiro,q=this.arq,at=s.r==='atajada',u=at?s.uf:cl(1-Math.abs(q.x)/Math.max(1,Math.abs(s.x0)),.3,1),tc=u*s.T,y=s.y0+(s.ty-s.y0)*u+s.cur*4*u*(1-u),z=s.ras?s.z0+(s.tz-s.z0)*u:Math.max(0,s.z0+s.vz*tc-4.9*tc*tc),gap=y-q.y,H=(z+.17)*Math.abs(this.u[2])/.0192;
     const rea=Math.min(s.rea,tc*.4),mal=!at&&Math.sign(s.hacia-q.y)!==Math.sign(gap)&&Math.abs(s.hacia-q.y)>.8;let dir=Math.sign(mal?s.hacia-q.y:gap)||1,th=0,py;
     if(mal){th=1.3;py=s.hacia-dir*1.2}else if(at){const g=Math.abs(gap);if(g<.45)py=y;else{th=H<45?1.35:Math.asin(cl(g/1.574,.3,.97));py=y-dir*1.574*Math.sin(th)}}
-    else{const g=Math.abs(gap),lejos=2.6;if(g>=lejos){th=1.3;py=y-dir*Math.max(lejos,g-s.vel*Math.max(0,tc-rea))}else{dir=-dir;th=1.1;py=q.y+dir*.35}}
+    else{const g=Math.abs(gap),lejos=this.J.penal?2.15:2.6;if(g>=lejos){th=1.3;py=y-dir*Math.max(lejos,g-s.vel*Math.max(0,tc-rea))}else{dir=-dir;th=1.1;py=q.y+dir*.35}}
     s.v={th:th*dir,py,qy:q.y,rea,tc,lift:th?cl((H-82*Math.cos(th))/th,3,at?70:22):0}}
   // ---------- barra de las pelotas aéreas ----------
   abreBarra(m){if(this.J.off)return this.termina('offside',1);const J=this.J,a=this.hab(m),at=(a.fis+a.cab)/2,p=this.presion(m);J.barra={m,f:0,x:0,v:1.25+J.o.lvl*.006,w:cl(.035+at*.0018+(p>2.5?.05:0)-J.o.lvl*.0004,.04,.24)+(this.sabe('cabeza',m)?.045:0)+(this.jd?.cabeza&&(m.duo&&J.pase?.de===this.yoE||m===this.yoE&&J.pase?.de?.duo)?.04:0)}}
@@ -224,9 +227,10 @@ class Escena{
     if(J.marca&&(J.marca.t-=dt)<=0)J.marca=null;
     this.gris+=((J.pausa||J.barra?1:J.lento?.55:J.fr>0?.35:0)-this.gris)*Math.min(1,dt*(J.pausa?11:16));
     if(J.barra){const B=J.barra;B.f+=dt;const u=B.f*B.v%2;B.x=u<1?u:2-u;this.seguir(dt);return}
+    if(J.fin)J.pausa=false;
     if(J.pausa){J.tp+=dt;if(J.apuro!==undefined&&!J.n.acc&&!this.traza&&(J.apuro-=dt)<=0)return this.termina('tarde',.9);this.seguir(dt);return}
     // el tiempo frena y arranca en rampa, nunca de golpe
-    const S=J.tiro,cam=S&&!S.ya&&!S.blo&&!J.o.auto&&!J.fin&&S.t/S.T>.6*S.uf&&Math.abs(S.x0)>8;this.ts=(this.ts??1)+((J.lento?.34:J.fr>0?.3:cam?.5:J.duelo?.42:1)-(this.ts??1))*Math.min(1,dt*13);if(J.fr>0&&(J.fr-=dt)<=0){J.pausa=true;J.tp=.1;return this.seguir(dt)}dt*=this.ts;
+    const S=J.tiro,cam=S&&!S.ya&&!S.blo&&!J.o.auto&&!J.fin&&S.t/S.T>.6*S.uf&&Math.abs(S.x0)>8;this.ts=(this.ts??1)+((J.lento?.34:J.fr>0?.3:cam?.5:J.duelo?.42:1)-(this.ts??1))*Math.min(1,dt*13);if(J.fin)J.fr=0;if(J.fr>0&&(J.fr-=dt)<=0){J.pausa=true;J.tp=.1;return this.seguir(dt)}dt*=this.ts;
     J.t+=dt;const b=this.b,yo=this.yoE,o=J.o,K=this.cinta;if(!J.fin||J.tf>(this.fest?2.1:0))K.push({dt,b:{x:b.x,y:b.y,z:b.z,gi:b.gi},e:this.ents.map(e=>({...e,mk:null}))});if(K.length>330)K.shift();
     const mueve=(e,vx,vy,ac=9)=>{const k=Math.min(1,dt*ac);e.vx+=(vx-e.vx)*k;e.vy+=(vy-e.vy)*k;e.x+=e.vx*dt;e.y+=e.vy*dt;const v=hip(e.vx,e.vy);if(v>.5){const d=Math.atan2(e.vy,e.vx)-e.h;e.h+=Math.atan2(Math.sin(d),Math.cos(d))*Math.min(1,dt*12)}e.fa+=dt*(2+v*2.1)},
       ir=(e,x,y,v,ac)=>{const dx=x-e.x,dy=y-e.y,l=hip(dx,dy),q=Math.min(v,l*3.2);mueve(e,l>.05?dx/l*q:0,l>.05?dy/l*q:0,ac)};
@@ -234,6 +238,8 @@ class Escena{
     if(J.fin){J.tf-=dt;for(const e of this.ents)if(e!==this.arq&&!(this.fest&&e.k==='mio'))mueve(e,e.vx*.94,e.vy*.94);if(this.fest)this.pasoFest(dt,ir,mueve);if(J.tiro)this.pasoTiro(dt);else if(J.due)this.pegada(J.due,dt);else this.ruedaLibre(dt);this.seguir(dt);if(J.tf<=0){const r=J.res,f=J.fin;this.J=null;r(f)}return}
     if(J.def)return this.pasoDef(dt,ir,mueve);
     if(o.auto){if(!J.tiro&&(J.espera-=dt)<=0){const z=pick([-1,1]);yo.pat=.3;Son.patada();const g=o.auto.g?'gol':Math.random()<.72?'atajada':'afuera';this.tiroF(z*(g==='afuera'?rnd(4.2,5):rnd(1.7,3.1)),rnd(.2,1.7),24,g,o.auto.k==='su')}if(J.tiro)this.pasoTiro(dt);this.seguir(dt);return}
+    // un duelo con alguien que quedó en el piso o lejos ya no es un duelo
+    if(J.duelo&&(J.duelo.d.caido>0||hip(J.duelo.d.x-b.x,J.duelo.d.y-b.y)>3.4||J.corre?.t>5))J.duelo=null;
     // el que la lleva sigue tu trazo
     const due=J.due;if(due&&J.corre){const R=J.corre,p=R.pts[0]||[due.x+due.vx,due.y+due.vy],a=this.hab(due),vm=(4.35+a.vel*.041)*(due===yo?1-.17*this.fat():1)*(this.sabe('ritmo',due)?1.1:1);R.t+=dt;const l=hip(p[0]-due.x,p[1]-due.y);mueve(due,(p[0]-due.x)/(l||1)*vm,(p[1]-due.y)/(l||1)*vm,14);if(J.quiebre){const q=J.quiebre;q.t-=dt;due.x+=q.x*5.4*dt;due.y+=q.y*5.4*dt;due.roll=(q.x*this.r[0]+q.y*this.r[1])*(this.r[1]<0?-1:1)*.42*Math.max(0,Math.sin(q.t/.2*Math.PI));due.lift=0;if(q.t<=0){due.roll=0;due.lift=undefined;J.quiebre=null}}
       if(!R.fin&&(l<(R.pts.length>1?.8:.45)||R.t>2.6)){R.pts.shift();if(!R.pts.length||R.t>2.6){R.fin=1}}}
