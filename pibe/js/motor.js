@@ -117,8 +117,11 @@ function porqueNo(s,a){
   if(a.id==='dt'&&s.hecho.includes('dt'))return'Ya hablaste';
   return'';
 }
+// jugar bien te hace crecer más: con 6.5 de promedio es lo normal, con 8 crecés la mitad más
+const impulso=(s,p=forma(s))=>p===null?1:cl(1+(p-6.5)*.34,.8,1.6);
 function ganancia(s,k,mult=1){
-  const e=s.edad,ed=e<18?1.2:e<23?1:e<28?.55:.2;
+  // la curva baja de a poco: antes caía a la mitad justo a los 23
+  const e=s.edad,ed=(e<18?1.2:e<23?1.05:e<26?.9:e<29?.65:e<32?.32:.18)*impulso(s);
   const club=.88+CLUB[s.club].niv*.05,bot=s.tiene.bot2?1.16:s.tiene.bot1?1.07:1;
   const anim=.75+s.an/240,cans=(s.en<40?.72:1)*(enEuropa(s)&&s.cer<25?.88:1);
   // rodeado de más grandes se aprende más rápido
@@ -204,7 +207,7 @@ function terminarPartido(s,p){
     let an=(nota-6)*4.5+dif*1.2;if(an<0)an*=s.tiene.psico?.5:1-s.a.cab/250;
     s.an=cl(s.an+an);
     s.en=cl(s.en-(p.rol.r==='tit'?21:9));
-    s.a.cab=cl(s.a.cab+.16,1,99);const w=p.rol.r==='tit'?.3:.13;for(const q of['def','gam','pas'])s.a[q]=cl(s.a[q]+w*ganancia(s,q)/1.4,1,99);
+    s.a.cab=cl(s.a.cab+.16,1,99);const w=p.rol.r==='tit'?.3:.13;for(const q of['def','gam','pas','vel','fis'])s.a[q]=cl(s.a[q]+w*(q==='vel'||q==='fis'?.5:1)*ganancia(s,q)/1.4,1,99);
     if(p.g)meta(s,'primergol');if(p.rol.r==='tit')meta(s,'titular');
     if(p.cla&&p.g)meta(s,'clasico');
     if(s.cat===7){
@@ -296,7 +299,7 @@ function ofertas(s,libre,prom){
     if(c.id===s.club)continue;
     const k=catPara(c);if(k<0)continue;
     if(!libre&&(c.niv<CLUB[s.club].niv&&k<=s.cat||!s.con?.cla&&!s.fin0?.desc&&(s.cf<45||prom<6.5)))continue;
-    if(c.id===s.sueno&&(m<need(k,c.niv)+1))continue;
+    if(c.id===s.sueno&&m+(s.edad>=17?alza(s)*.4:0)<need(k,c.niv)+1)continue;
     o.push({club:c.id,cat:k});
   }
   o.sort((a,b)=>(b.club===s.sueno)-(a.club===s.sueno)||(b.club===s.hincha)-(a.club===s.hincha)||CLUB[b.club].niv-CLUB[a.club].niv);
