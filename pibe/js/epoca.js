@@ -87,7 +87,7 @@ for(const i of['antes','cruzados','pr_bien','pr_mal','pr_cla','pr_pase','padrino
 function prensa(s,p){if(s.cat<5||s.pend.some(x=>x.id.startsWith('pr_')))return;const v=(k,q)=>{const e=s.vistos[k];if((e===undefined||reloj(s)-e>9)&&Math.random()<q)s.pend.push({id:k,t:reloj(s)})};
   if(!s.fin&&esClasico(s,rival(s).id))v('pr_cla',.7);else if(p.juega&&p.nota>=8.3)v('pr_bien',.4);else if(p.juega&&p.nota<5)v('pr_mal',.35);else if(s.cat===7&&s.fecha>=11&&media(s)>=nec(s)+3)v('pr_pase',.2)}
 // se llama después de cada partido, de liga o de copa
-function despues(s,p){finMarcas(s,p);if(p.juega&&s.rie>0&&!p.rec)s.rie--;posteos(s,p);if(!p.cita)prensa(s,p)}
+function despues(s,p){finMarcas(s,p);if(p.juega&&s.rie>0&&!p.rec)s.rie--;posteos(s,p);if(!p.cita)prensa(s,p);momentos(s,p)}
 
 // ---------- después del retiro ----------
 // una temporada dirigiendo: 15 fechas, un trabajo por semana, un plan por partido y un cambio en el entretiempo

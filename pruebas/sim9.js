@@ -1,5 +1,5 @@
 const fs=require('fs'),d=__dirname+'/../pibe/js/';
-const src=(['datos','eventos','motor','mundo','historias','carrera','epoca'].map(f=>fs.readFileSync(d+f+'.js','utf8')).join('\n')).replace(/const CRECE=[0-9.]+/,'const CRECE='+process.argv[4]);
+const src=(['datos','eventos','motor','mundo','historias','carrera','epoca','relatos'].filter(f=>fs.existsSync(d+f+'.js')).map(f=>fs.readFileSync(d+f+'.js','utf8')).join('\n')).replace(/const CRECE=[0-9.]+/,'const CRECE='+process.argv[4]);
 const TASA=process.argv[6]||'s=>.37',ED={};new Function('TASA','ED',src+`
 autoJugada=(s,p)=>{const x=(eval(TASA))(media(s),p.lvl);(ED[s.edad]??=[0,0,0,0]);const E=ED[s.edad];E[0]++;const u=Math.random();if(u<x){E[1]++;return Math.random()<.74?'gol':'as'}return u<x+.24?'atajada':'pierde'};const tp0=terminarPartido;terminarPartido=(s,p)=>{tp0(s,p);const E=(ED[s.edad]??=[0,0,0,0]);E.m=(E.m||0)+media(s);E.n=(E.n||0)+1;E.cf=(E.cf||0)+s.cf;E.cat=(E.cat||0)+s.cat;if(p.nota)E.no=(E.no||0)+p.nota,E.nn=(E.nn||0)+1;E.t=(E.t||0)+(p.rol.r==='tit')};
 

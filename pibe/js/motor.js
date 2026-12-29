@@ -82,6 +82,7 @@ function aplicar(s,f){
     if(k==='si')s.flags[v]=1;else if(k==='no')delete s.flags[v];
     else if(k==='rep'){s.robo=s.robo||0;s.rep=null}else if(k==='capi'){s.capi=llaveCapi(s);meta(s,'capitan');out.push(['Sos el capitán',1])}else if(k==='devuelve'){const r=Math.round((s.robo||0)*.85);s.robo=0;if(r){s.pl+=r;out.push(['+'+plata(r),r])}}
     else if(k==='pareja')s.pareja=v;
+    else if(k==='reto'){s.reto={id:v,a:0,j:0};out.push(['Promesa: '+nombra(s,RETOS[v].n),1])}
     else if(k==='alta'){s.les=0;s.rie=3;out.push(['Podés jugar',1])}else if(k==='reh'){if(s.les>0){s.reh=(s.reh||0)+v;let n=0;while(s.reh>=2&&s.les>1){s.reh-=2;s.les--;n++}if(n)out.push([`Volvés ${n} fecha${n>1?'s':''} antes`,1])}}
     else if(k==='ag')s.pend.push({id:v[0],t:reloj(s)+v[1]});
     else if(k==='qui'){if(s.duo){s.duo.q=cl(s.duo.q+v);out.push(['Química del dúo',v])}}
@@ -93,7 +94,7 @@ function aplicar(s,f){
     else if(k in ATR){s.a[k]=cl(s.a[k]+v,1,99);out.push([ATR[k],v])}
     else if(k in NOMFX&&k!=='par'||k==='par'&&s.pareja){s[k]=cl(s[k]+v);out.push([NOMFX[k],v])}
   }
-  if(s.pareja&&s.par<=8){s.pareja=null;s.par=0;s.an=cl(s.an-14);out.push(['Se terminó la pareja',-1])}
+  if(s.pareja&&s.par<=8){s.pareja=null;s.par=0;delete s.flags.convive;delete s.flags.casado;s.an=cl(s.an-14);out.push(['Se terminó la pareja',-1])}
   return out;
 }
 const plata=k=>k>=1000?`$${(k/1000).toLocaleString('es-AR',{maximumFractionDigits:1})} M`:`$${Math.round(k)} mil`;
@@ -150,12 +151,13 @@ function hacer(s,id,mult=1){
 }
 function sortearEvento(s){
   const v=s.pend.filter(x=>x.t<=reloj(s));
-  for(const x of v){s.pend.splice(s.pend.indexOf(x),1);const e=EVENTOS.find(e=>e.id===x.id);if(e&&!pasaAca(s,e)){s.pend.push(x);continue}if(e&&(e.rep||!s.vistos[e.id])&&(!e.c||e.c(s))){s.vistos[e.id]=reloj(s);s.evento=e.id;return e}}
+  for(const x of v){s.pend.splice(s.pend.indexOf(x),1);const e=EVENTOS.find(e=>e.id===x.id);if(e&&(!pasaAca(s,e)||traba(s,e))){s.pend.push(x);continue}if(e&&(e.rep||!s.vistos[e.id])&&(!e.c||e.c(s))){s.vistos[e.id]=reloj(s);s.evento=e.id;return e}}
   if(s.fecha===0&&s.edad===14||Math.random()>.62)return null;
-  const l=EVENTOS.filter(e=>!e.solo&&pasaAca(s,e)&&s.edad>=e.e[0]&&s.edad<=e.e[1]&&(!e.u||!s.vistos[e.id])&&(s.vistos[e.id]===undefined||s.edad*FECHAS+s.fecha-s.vistos[e.id]>40)&&(!e.c||e.c(s)));
+  const l=EVENTOS.filter(e=>!e.solo&&pasaAca(s,e)&&!traba(s,e)&&s.edad>=e.e[0]&&s.edad<=e.e[1]&&(!e.u||!s.vistos[e.id])&&(s.vistos[e.id]===undefined||s.edad*FECHAS+s.fecha-s.vistos[e.id]>40)&&(!e.c||e.c(s)));
   if(!l.length)return null;
   const urg=l.filter(e=>/2$/.test(e.id)&&e.u);
-  const e=urg.length&&Math.random()<.25?pick(urg):pick(l);
+  // lo que todavía no viviste tiene prioridad sobre lo repetido
+  const nu=l.filter(e=>s.vistos[e.id]===undefined),e=urg.length&&Math.random()<.25?pick(urg):pick(nu.length&&Math.random()<.75?nu:l);
   s.vistos[e.id]=s.edad*FECHAS+s.fecha;s.evento=e.id;return e;
 }
 function resolver(s,e,i){

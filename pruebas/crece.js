@@ -1,5 +1,5 @@
 // alguien de 24 años y nivel 66 que entrena parejo: a cuánto llega cada año, según su promedio, y cuándo lo llama el club de sus sueños
-const fs=require('fs'),d=(process.argv[2]||__dirname+'/../pibe')+'/js/';new Function(['datos','eventos','motor','mundo','historias','carrera','epoca'].map(f=>fs.readFileSync(d+f+'.js','utf8')).join('\n')+`
+const fs=require('fs'),d=(process.argv[2]||__dirname+'/../pibe')+'/js/';new Function(['datos','eventos','motor','mundo','historias','carrera','epoca','relatos'].filter(f=>fs.existsSync(d+f+'.js')).map(f=>fs.readFileSync(d+f+'.js','utf8')).join('\n')+`
 for(const T of[.2,.37,.5,.65]){const N=60,A={},ll=[];autoJugada=()=>{const u=Math.random();return u<T?(Math.random()<.74?'gol':'as'):u<T+.24?'atajada':'pierde'};let no=0,nn=0;
 for(let i=0;i<N;i++){const s=nuevo({nom:'a',puesto:pick(['extremo','nueve','enganche']),origen:Object.keys(ORIGENES)[0],hincha:'racing',sueno:'boca',look:{},pts:{}});s.edad=24;for(const k in s.a)s.a[k]=66;fichar(s,'lanus',7);crearDuo(s,{nom:'Tano B',puesto:'nueve',look:lookAzar()});let ya=0;
  while(s.edad<30){while(s.ratos>0){let id=s.en<42?'descanso':s.an<42?'amigos':pick(Object.keys(ATR));if(porqueNo(s,ACTS.find(a=>a.id===id)))id='descanso';hacer(s,id,id in ATR?1.15:1)}const P=prepararPartido(s);simPartido(s,P);terminarPartido(s,P);if(P.nota){no+=P.nota;nn++}s.cita=null;s.avisos=[];

@@ -101,7 +101,7 @@ const EVENTOS = [
  {t:'Correr hasta no dar más',f:{en:-20,cf:9,fis:.5},r:'Al final te pone la mano en la nuca. Un segundo, nada más.'},
  {t:'Irte',f:{cf:-20,an:-6},r:'En el vestuario vacío entendés que fue un error.'},
  {t:'Mirarlo y contestarle',f:{cf:-7,ves:7,an:4},r:'Los compañeros te bancan. El DT toma nota.'}]},
-{id:'seleccionjuv',q:'Un mail de la AFA',e:[15,19],u:1,c:s=>media(s)>need(s.cat,3)+7,t:'Te citan a una semana de entrenamiento con la Selección juvenil. Leés tu nombre cuatro veces.',o:[
+{id:'seleccionjuv',q:'Un mail de la AFA',e:[15,19],u:1,c:s=>media(s)>need(s.cat,3)+3,t:'Te citan a una semana de entrenamiento con la Selección juvenil. Leés tu nombre cuatro veces.',o:[
  {t:'Ir con todo',f:{en:-20,an:17,cab:1.5,gam:.8,cf:8},r:'Tres toques, siempre a tres toques. Volvés siendo otro.'}]},
 {id:'dieta',q:'La balanza',e:[15,28],t:'El nutricionista del club te muestra el número y hace una mueca.',o:[
  {t:'Cambiar la alimentación',f:{fis:.9,vel:.5,an:-3,pl:-12},r:'Le decís que no a la torta frita. Un héroe.'},

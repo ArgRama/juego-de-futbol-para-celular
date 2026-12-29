@@ -1,5 +1,5 @@
 const fs=require('fs'),d=__dirname+'/../pibe/js/';
-const src=(['datos','eventos','motor','mundo','historias','carrera','epoca'].map(f=>fs.readFileSync(d+f+'.js','utf8')).join('\n')).replace(/const CRECE=[0-9.]+/,'const CRECE='+process.argv[4]);
+const src=(['datos','eventos','motor','mundo','historias','carrera','epoca','relatos'].filter(f=>fs.existsSync(d+f+'.js')).map(f=>fs.readFileSync(d+f+'.js','utf8')).join('\n')).replace(/const CRECE=[0-9.]+/,'const CRECE='+process.argv[4]);
 new Function(src+`
 function bot(q,skill){ // q=calidad de decisiones
  const p=pick(['extremo','nueve','enganche']);

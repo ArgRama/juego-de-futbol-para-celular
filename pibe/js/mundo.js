@@ -24,7 +24,9 @@ const conDuo=s=>!!s.duo&&s.duo.club===s.club;
 const rivalAca=s=>!!s.riv&&s.riv.club===s.club;
 const apoRiv=s=>s.riv.apodo||s.riv.nom.split(' ').at(-1);
 // {duo} y {riv} en los textos de las historias
-const nombra=(s,t)=>String(typeof t==='function'?t(s):t).replace(/\{duo\}/g,s.duo?.apodo||'tu amigo').replace(/\{riv\}/g,s.riv?apoRiv(s):'el otro').replace(/\{pad\}/g,s.pad?.n||'tu padrino').replace(/\{pibe\}/g,()=>s.apodo||s.nom);
+const nombra=(s,t)=>String(typeof t==='function'?t(s):t).replace(/\{duo\}/g,s.duo?.apodo||'tu amigo').replace(/\{riv\}/g,s.riv?apoRiv(s):'el otro').replace(/\{par\}/g,s.pareja||'tu pareja').replace(/\{dt\}/g,()=>s.dt||'El DT').replace(/\{ex\}/g,()=>exClub(s)).replace(/\{pad\}/g,s.pad?.n||'tu padrino').replace(/\{pibe\}/g,()=>s.apodo||s.nom);
+// el ex club del que se habla: el que viene o el que acabás de enfrentar
+const exClub=s=>{const v=i=>i&&i!==s.club&&s.clubes[i]?.pj>=20,a=s.fin||!s.liga?null:rival(s).id,i=v(a)&&s.evento!=='mo_ex'?a:v(s.ult?.rival)?s.ult.rival:v(a)?a:null;return i?nomClub(i):'tu ex club'};
 const avisa=(s,h,t,x)=>(s.avisos??=[]).push({h,t,...x});
 
 // completa lo que falta en partidas viejas o nuevas

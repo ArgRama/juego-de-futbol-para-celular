@@ -270,3 +270,4 @@ tr.yo{background:#12573b}tr.yo td:first-child{border-radius:7px 0 0 7px}tr.yo td
 .sem.abierta .acts.vida b{grid-area:1/2;font-size:19.5px;margin:0;align-self:end}.sem.abierta .acts.vida em{grid-area:2/2;font-size:14px}.sem.abierta .acts.vida button>span:last-child{grid-area:3/1/4/3;font-size:14px;line-height:1.2;margin-top:4px;hyphens:manual;overflow-wrap:normal}
 .acts.vida+.chico{display:none}
 @container (max-width:780px){.sem.abierta .acts.vida b{font-size:18.5px}.sem.abierta .acts.vida button>span:last-child{font-size:13px}.sem.abierta .acts.vida button{padding:7px 9px}}
+.prox .mrc{padding-inline:10px}
