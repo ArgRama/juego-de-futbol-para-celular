@@ -52,8 +52,10 @@ const deLiga=c=>(c.eu?EUROS:CLUBES).filter(x=>x.pri===c.pri&&x.eu===c.eu);
 const nFechas=s=>s.liga?.length>1?s.liga.length-1:ANIO;
 // cuánto de una fecha "de 15 por año" vale cada fecha: lo que pasa por fecha se multiplica por esto y el año da siempre lo mismo
 const paso=s=>ANIO/nFechas(s);
-// 45 ratos libres por año, repartidos lo más parejo posible
-const ratosDe=(s,f=s.fecha)=>{const n=nFechas(s),q=x=>Math.ceil(x*3*ANIO/n-1e-9);return f>=n?q(1):q(f+1)-q(f)};
+// ratos libres por fecha: dos en Argentina, tres en Europa
+const ratosDe=s=>CLUB[s.club]?.eu?3:2;
+// el crecimiento está pensado para unos 42 ratos por año: si el torneo da más, cada entrenamiento rinde un poco menos
+const rinde=s=>Math.min(1,42/(ratosDe(s)*nFechas(s)));
 // ¿esta fecha pasó otro tramo de n unidades del año?
 const tramo=(s,n,f=s.fecha)=>{const q=x=>Math.floor(x*paso(s)/n+1e-9);return f===0||q(f)>q(f-1)};
 // un tiempo afuera pensado para 15 fechas, llevado a las del torneo
@@ -152,8 +154,8 @@ function punto(s){const r=x=>Math.round(x*10)/10;(s.prog??=[]).push([Math.round(
 function hacer(s,id,mult=1){
   const a=ACTS.find(x=>x.id===id);let fx,txt;
   if(a.g==='ent'){
-    const g=ganancia(s,id,mult);
-    const riesgo=id==='cab'?0:(s.en<35?.09:.012)*(s.tiene.kine?.55:1);
+    const g=ganancia(s,id,mult)*rinde(s);
+    const riesgo=id==='cab'?0:(s.en<35?.09:.012)*rinde(s)*(s.tiene.kine?.55:1);
     fx={[id]:g,en:a.en,cf:.8};if(id==='cab')fx.an=2;
     txt=mult>1.2?'Salió todo redondo. El profe asiente.':mult<.8?'Hoy no salió una. También se aprende.':'Buen laburo. Sumaste.';
     if(Math.random()<riesgo){fx.les=ri(1,3);fx.an=-8;txt='Forzaste con el cuerpo cansado y algo se quejó. Lesión.'}

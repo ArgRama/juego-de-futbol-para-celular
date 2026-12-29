@@ -3,7 +3,7 @@ const fs=require('fs'),d=__dirname+'/../pibe/js/';new Function(['datos','eventos
 const cu=(l,f)=>l.reduce((o,x)=>(o[f(x)]=(o[f(x)]||0)+1,o),{});console.log('Primera',CLUBES.filter(c=>c.pri).length,'Nacional',CLUBES.filter(c=>!c.pri).length,'Europa',cu(EUROS,c=>c.eu));
 const N=()=>Object.assign(nuevo({nom:'a',puesto:'nueve',origen:'vieja',hincha:'racing',sueno:'boca',look:{},pts:{}}),{idis:{es:100}}),juega=s=>{s.ratos=0;s.en=70;const P=prepararPartido(s);simPartido(s,P);terminarPartido(s,P);s.cita=null;return P.rival},todos=(s,v)=>v.length===s.liga.length-1&&new Set(v).size===v.length&&!v.includes(s.club);
 let mal=0,n=0;const M=(x,t)=>{if(!x){mal++;if(mal<9)console.log('MAL',t)}};
-for(const c of[...CLUBES,...EUROS]){const s=N();s.edad=22;fichar(s,c.id,7);const T=c.eu?20:c.pri?30:24,v=[];M(s.liga.length===T,c.id+' tamaño');let ra=0;for(let f=0;f<T-1;f++)ra+=ratosDe(s,f);M(ra===45,c.id+' ratos '+ra);
+for(const c of[...CLUBES,...EUROS]){const s=N();s.edad=22;fichar(s,c.id,7);const T=c.eu?20:c.pri?30:24,v=[];M(s.liga.length===T,c.id+' tamaño');M(s.ratos===(c.eu?3:2),c.id+' ratos '+s.ratos);
  for(const t in COPAS){const F=fCopa(s,t);M(new Set(F).size===F.length&&F.at(-1)<T-1,c.id+' copa '+t)}M(new Set(['copa','lib','sel'].flatMap(t=>fCopa(s,t))).size===12,c.id+' copas el mismo día');
  while(!s.fin&&v.length<40)v.push(juega(s));M(todos(s,v),c.id+' fixture '+v.length);M(s.liga.every(x=>x.j===T-1),c.id+' pj');n++}
 console.log('temporadas',n,'mal',mal);
