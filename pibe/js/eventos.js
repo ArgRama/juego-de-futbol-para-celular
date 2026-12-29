@@ -53,8 +53,8 @@ const EVENTOS = [
  {t:'Decirle que no',f:{ami:-7,cab:1.2},r:'"Te olvidaste de dónde saliste." No. Justamente por eso.'},
  {t:'Denunciarlo en el club',f:{cf:8,ami:-14,cab:1},r:'El club te protege. En el barrio, algunos dejan de saludarte.'}]},
 {id:'apuestas2',q:'El tribunal te cita',e:[17,34],u:1,c:s=>s.flags.apuesta,t:'Tienen los movimientos y los mensajes. Todo.',o:[
- {t:'Decir la verdad',f:{les:4,cf:-16,hin:-14,pl:-900,no:'apuesta'},r:'Cuatro fechas afuera. Te pudo haber costado la carrera.'},
- {t:'Negarlo',f:{no:'apuesta',an:-8},p:.25,r:'No pueden probarlo. Vos sí sabés.',m:'Te muestran las capturas. Ocho fechas, y tu nombre en todos los diarios.',mf:{les:8,cf:-28,hin:-28,no:'apuesta'}}]},
+ {t:'Decir la verdad',f:{les:4,cf:-16,hin:-14,pl:-900,no:'apuesta'},r:'Te suspenden varias fechas. Te pudo haber costado la carrera.'},
+ {t:'Negarlo',f:{no:'apuesta',an:-8},p:.25,r:'No pueden probarlo. Vos sí sabés.',m:'Te muestran las capturas. Una sanción larguísima, y tu nombre en todos los diarios.',mf:{les:8,cf:-28,hin:-28,no:'apuesta'}}]},
 {id:'dolor',q:'Un pinchazo',e:[15,34],c:s=>!s.les,t:'Sentís un tironcito atrás del muslo. El partido es en dos días y sabés lo que cuesta volver a entrar.',o:[
  {t:'Avisar al médico',f:{cf:-1,en:14,les:1},r:'Una fecha afuera. "Hiciste bien. Si te rompías eran dos meses."'},
  {t:'Callarte y jugar',f:{cf:3},p:.5,r:'Aguantaste. Nadie se enteró nunca.',m:'A los diez minutos se corta. Se escucha y todo.',mf:{les:5,an:-16}}]},

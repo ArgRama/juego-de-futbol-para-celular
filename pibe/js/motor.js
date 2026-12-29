@@ -4,7 +4,7 @@ const ri=(a,b)=>Math.floor(rnd(a,b+1));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const cl=(v,a=0,b=100)=>Math.max(a,Math.min(b,v));
 const mezcla=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=ri(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
-const FECHAS=15;
+const ANIO=15; // un año dura 15 unidades de tiempo, tenga las fechas que tenga el torneo
 const CRECE=1.15; // dificultad general: más bajo, más cuesta crecer
 
 const media=s=>Object.entries(PUESTOS[s.puesto].w).reduce((t,[k,w])=>t+s.a[k]*w,0);
@@ -25,7 +25,7 @@ function nuevo(d){
     edad:14,cat:0,club:null,en:85,an:70,cf:42,esc:62,fam:60,ami:62,ves:45,par:0,hin:0,pl:0,les:0,pareja:null,
     a:{},tiene:{},flags:{},vistos:{},metas:{},hist:[],diario:[],fecha:0,ratos:3,hecho:[],
     tot:{pj:0,g:0,as:0,pjP:0,gP:0,tit:0},clubes:{},tuto:{},dt:pick(DTS),comp:pick(COMPAS)};
-  const o=ORIGENES[d.origen].fx;
+  aplicaDiv(s);const o=ORIGENES[d.origen].fx;
   for(const k in ATR)s.a[k]=22+(d.pts[k]||0)+(PUESTOS[d.puesto].b[k]||0)+(o.b[k]||0);
   s.fam=o.fam;s.pl=o.pl;if(d.pad){s.pad=d.pad;s.pl+=90;for(const k in ATR)s.a[k]+=1.5}
   return s;
@@ -46,22 +46,29 @@ function fichar(s,id,cat){
   if(id===s.hincha)s.an=cl(s.an+12);
   temporada(s);ponerAlDia(s);if(antes)mudanza(s,antes);paseDuo(s,antes);
 }
-// juegan todos los de la división: 30 en Primera, 24 en la Nacional y 20 en cada liga de Europa
+// ---- calendario ----
+// todos contra todos: 29 fechas en Primera, 23 en la Nacional, 19 en cada liga de Europa
 const deLiga=c=>(c.eu?EUROS:CLUBES).filter(x=>x.pri===c.pri&&x.eu===c.eu);
-// son 15 fechas, así que no te cruzás con todos: el orden asegura el clásico y, si se puede, a tu rival. 'ya' = con quién jugaste
-function ordenaLiga(s,l,desde=0,ya=[]){
-  const cla=CLASICOS[s.club],riv=s.riv?.club;let mejor=l,pm=-1e9;
-  for(let i=0;i<150&&pm<3;i++){const t=mezcla(l),r=[];for(let f=desde;f<FECHAS;f++){const p=cruces({liga:t},f).find(p=>p.includes(s.club));r.push(p[0]===s.club?p[1]:p[0])}
-    const quiere=x=>!x||x===s.club||ya.includes(x)||!l.some(z=>z.id===x)||r.includes(x),v=(quiere(cla)?2:0)+(quiere(riv)?1:0)-r.filter(x=>ya.includes(x)).length*3;if(v>pm){pm=v;mejor=t}}
-  return mejor}
-// partidas guardadas con torneos de 16: entran los que faltaban, con los puntos de las fechas ya jugadas
+const nFechas=s=>s.liga?.length>1?s.liga.length-1:ANIO;
+// cuánto de una fecha "de 15 por año" vale cada fecha: lo que pasa por fecha se multiplica por esto y el año da siempre lo mismo
+const paso=s=>ANIO/nFechas(s);
+// 45 ratos libres por año, repartidos lo más parejo posible
+const ratosDe=(s,f=s.fecha)=>{const n=nFechas(s),q=x=>Math.ceil(x*3*ANIO/n-1e-9);return f>=n?q(1):q(f+1)-q(f)};
+// ¿esta fecha pasó otro tramo de n unidades del año?
+const tramo=(s,n,f=s.fecha)=>{const q=x=>Math.floor(x*paso(s)/n+1e-9);return f===0||q(f)>q(f-1)};
+// un tiempo afuera pensado para 15 fechas, llevado a las del torneo
+const largo=(s,n)=>n<=1?n:Math.max(1,Math.round(n/paso(s)));
+// partidas guardadas con torneos de 16: entran los que faltaban, con los puntos de las fechas ya jugadas, y quedan por delante solo los que no enfrentaste
 function completaLiga(s){const l=s.liga;if(!l||!s.club||s.fin||l.length!==16)return;const T=deLiga(CLUB[s.club]);if(T.length<=16||l.some(x=>!T.some(c=>c.id===x.id)))return;
   const ya=Array.from({length:s.fecha},(_,f)=>rival({...s,fecha:f}).id),prom=l.reduce((t,x)=>t+CLUB[x.id].niv,0)/16;
   for(const c of T)if(!l.some(x=>x.id===c.id)){const x={id:c.id,p:0,j:s.fecha,gf:0,gc:0};for(let i=0;i<s.fecha;i++){const d=(c.niv-prom)*.16,a=poisson(1.18+d),b=poisson(Math.max(.3,1.18-d));x.gf+=a;x.gc+=b;x.p+=a>b?3:a===b?1:0}l.push(x)}
-  s.liga=ordenaLiga(s,l,s.fecha,ya)}
+  // con el club fijo en el círculo, en la fecha f toca el que está en el lugar f-1
+  const n=l.length-1,rot=Array(n),f0=id=>l.find(x=>x.id===id),resto=mezcla(l.filter(x=>x.id!==s.club&&!ya.includes(x.id)));ya.forEach((id,f)=>rot[(f+n-1)%n]=f0(id));for(let i=0;i<n;i++)rot[i]??=resto.pop();
+  s.liga=[f0(s.club),...rot]}
 function temporada(s){
-  s.liga=ordenaLiga(s,deLiga(CLUB[s.club]).map(x=>({id:x.id,p:0,j:0,gf:0,gc:0})));
-  s.tor=null;s.mejor=null;s.fecha=0;s.t={pj:0,g:0,as:0,sum:0};s.ratos=3;s.hecho=[];s.evento=null;s.fin=null;temporadaMundo(s);
+  aplicaDiv(s);
+  s.liga=mezcla(deLiga(CLUB[s.club])).map(x=>({id:x.id,p:0,j:0,gf:0,gc:0}));
+  s.tor=null;s.mejor=null;s.fecha=0;s.t={pj:0,g:0,as:0,sum:0};s.ratos=ratosDe(s);s.hecho=[];s.evento=null;s.fin=null;temporadaMundo(s);
 }
 // método del círculo: cada fecha juegan todos, sin repetir rival
 function cruces(s,f=s.fecha){
@@ -93,13 +100,13 @@ function aplicar(s,f){
     else if(k==='rep'){s.robo=s.robo||0;s.rep=null}else if(k==='capi'){s.capi=llaveCapi(s);meta(s,'capitan');out.push(['Sos el capitán',1])}else if(k==='devuelve'){const r=Math.round((s.robo||0)*.85);s.robo=0;if(r){s.pl+=r;out.push(['+'+plata(r),r])}}
     else if(k==='pareja')s.pareja=v;
     else if(k==='reto'){s.reto={id:v,a:0,j:0};out.push(['Promesa: '+nombra(s,RETOS[v].n),1])}
-    else if(k==='alta'){s.les=0;s.rie=3;out.push(['Podés jugar',1])}else if(k==='reh'){if(s.les>0){s.reh=(s.reh||0)+v;let n=0;while(s.reh>=2&&s.les>1){s.reh-=2;s.les--;n++}if(n)out.push([`Volvés ${n} fecha${n>1?'s':''} antes`,1])}}
+    else if(k==='alta'){s.les=0;s.rie=3;out.push(['Podés jugar',1])}else if(k==='reh'){if(s.les>0){s.reh=(s.reh||0)+v/paso(s);let n=0;while(s.reh>=2&&s.les>1){s.reh-=2;s.les--;n++}if(n)out.push([`Volvés ${n} fecha${n>1?'s':''} antes`,1])}}
     else if(k==='ag')s.pend.push({id:v[0],t:reloj(s)+v[1]});
     else if(k==='qui'){if(s.duo){s.duo.q=cl(s.duo.q+v);out.push(['Química del dúo',v])}}
     else if(k==='adu'){if(s.duo){s.duo.am=cl(s.duo.am+v);out.push([`Amistad con ${s.duo.apodo}`,v])}}
     else if(k==='riv'){if(s.riv){s.riv.rel=cl(s.riv.rel+v);out.push([`Relación con ${apoRiv(s)}`,v])}}
     else if(k==='sep'){if(s.duo){s.duo.club=v==='x'?pick(CLUBES.filter(c=>c.id!==s.club&&c.pri)).id:s.club}}
-    else if(k==='les'){lesionar(s,s.tiene.kine?Math.ceil(v*.7):v);out.push([`Afuera ${s.les} fecha${s.les>1?'s':''}`,-1])}
+    else if(k==='les'){lesionar(s,largo(s,s.tiene.kine?Math.ceil(v*.7):v));out.push([`Afuera ${s.les} fecha${s.les>1?'s':''}`,-1])}
     else if(k==='pl'){if(!v)continue;s.pl=Math.max(0,s.pl+v);out.push([(v>0?'+':'−')+plata(Math.abs(v)),v])}
     else if(k in ATR){s.a[k]=cl(s.a[k]+v,1,99);out.push([ATR[k],v])}
     else if(k in NOMFX&&k!=='par'||k==='par'&&s.pareja){s[k]=cl(s[k]+v);out.push([NOMFX[k],v])}
@@ -141,7 +148,7 @@ function ganancia(s,k,mult=1){
 }
 const LINEAS={descanso:['Dormís diez horas. Te despertás sin saber qué día es.','Siesta con ventilador. Nadie te jode.'],escuela:['Resolvés dos guías en la mesa de la cocina.','Entendiste el tema. Bueno, la mitad.'],familia:['Arreglan juntos la canilla que goteaba hace un año.','Ravioles, sobremesa y la tele de fondo.'],amigos:['Fulbito en la calle, dos buzos de arco.','Se ríen de lo mismo que se reían a los ocho.'],changa:['Doscientas bolsas de cemento. Te duelen las manos.','Te pagan en el día y te guardás un alfajor.'],dt:['"Perfilate antes de recibir." Lo anotás.','Te muestra en la pizarra lo que quiere de vos.'],grupo:['Te toca prender el fuego. Aprobado.','Te cargan toda la noche. Eso es bueno.'],pareja:['Caminan sin rumbo y sin hablar de fútbol.','Una peli mala y pochoclos.']};
 // un punto en la historia del jugador: edad, nivel, lo que pedían y las seis características
-function punto(s){const r=x=>Math.round(x*10)/10;(s.prog??=[]).push([Math.round((s.edad+s.fecha/FECHAS)*100)/100,r(media(s)),r(nec(s)),...Object.keys(ATR).map(k=>r(s.a[k]))])}
+function punto(s){const r=x=>Math.round(x*10)/10;(s.prog??=[]).push([Math.round((s.edad+s.fecha/nFechas(s))*100)/100,r(media(s)),r(nec(s)),...Object.keys(ATR).map(k=>r(s.a[k]))])}
 function hacer(s,id,mult=1){
   const a=ACTS.find(x=>x.id===id);let fx,txt;
   if(a.g==='ent'){
@@ -162,13 +169,13 @@ function hacer(s,id,mult=1){
 function sortearEvento(s){
   const v=s.pend.filter(x=>x.t<=reloj(s));
   for(const x of v){s.pend.splice(s.pend.indexOf(x),1);const e=EVENTOS.find(e=>e.id===x.id);if(e&&(!pasaAca(s,e)||traba(s,e))){s.pend.push(x);continue}if(e&&(e.rep||!s.vistos[e.id])&&(!e.c||e.c(s))){s.vistos[e.id]=reloj(s);s.evento=e.id;return e}}
-  if(s.fecha===0&&s.edad===14||Math.random()>.62)return null;
-  const l=EVENTOS.filter(e=>!e.solo&&pasaAca(s,e)&&!traba(s,e)&&s.edad>=e.e[0]&&s.edad<=e.e[1]&&(!e.u||!s.vistos[e.id])&&(s.vistos[e.id]===undefined||s.edad*FECHAS+s.fecha-s.vistos[e.id]>40)&&(!e.c||e.c(s)));
+  if(s.fecha===0&&s.edad===14||Math.random()>.62*paso(s))return null;
+  const l=EVENTOS.filter(e=>!e.solo&&pasaAca(s,e)&&!traba(s,e)&&s.edad>=e.e[0]&&s.edad<=e.e[1]&&(!e.u||!s.vistos[e.id])&&(s.vistos[e.id]===undefined||reloj(s)-s.vistos[e.id]>40)&&(!e.c||e.c(s)));
   if(!l.length)return null;
   const urg=l.filter(e=>/2$/.test(e.id)&&e.u);
   // lo que todavía no viviste tiene prioridad sobre lo repetido
   const nu=l.filter(e=>s.vistos[e.id]===undefined),e=urg.length&&Math.random()<.25?pick(urg):pick(nu.length&&Math.random()<.75?nu:l);
-  s.vistos[e.id]=s.edad*FECHAS+s.fecha;s.evento=e.id;return e;
+  s.vistos[e.id]=reloj(s);s.evento=e.id;return e;
 }
 function resolver(s,e,i){
   const o=e.o[i],bien=o.p===undefined||Math.random()<o.p;
@@ -208,30 +215,30 @@ function notaDe(p,s){return cl(5.7+vara(s)+p.g*1.45+p.as*1.05+p.ok*.4-p.mal*.38+
 function simPartido(s,p){if(p.juega&&Math.random()<.1)p.am=1;for(const e of p.ev){if(e.t==='mio'){p.gf++;golDuo(s,p)}else if(e.t==='su'){p.gc++;golRiv(s,p)}else{const r=autoJugada(s,p);anotar(p,r);if(r==='gol'&&Math.random()<.14)p.gaf=(p.gaf||0)+1;if((r==='gol'||r==='as')&&conDuo(s)&&Math.random()<.4){p.juntos=(p.juntos||0)+1;if(r==='as')p.dg=(p.dg||0)+1;else p.da=(p.da||0)+1}}}return p}
 
 function terminarPartido(s,p){
-  const c=CLUB[s.club],dif=p.gf-p.gc;
+  const dif=p.gf-p.gc,q=paso(s);
   let nota=null;
   s.nuevas=[];
   if(p.juega){
     nota=notaDe(p,s);
     s.t.pj++;s.t.g+=p.g;s.t.as+=p.as;s.t.sum+=nota;(s.fo??=[]).push(nota);if(s.fo.length>5)s.fo.shift();s.tot.pj++;s.tot.g+=p.g;s.tot.as+=p.as;
     const k=s.clubes[s.club];k.pj++;k.g+=p.g;
-    s.cf=cl(s.cf+(nota-6.35)*3.6+(p.con||0)*1.2);
+    s.cf=cl(s.cf+((nota-6.35)*3.6+(p.con||0)*1.2)*q);
     let an=(nota-6)*4.5+dif*1.2;if(an<0)an*=s.tiene.psico?.5:1-s.a.cab/250;
-    s.an=cl(s.an+an);
-    s.en=cl(s.en-(p.rol.r==='tit'?21:9));
-    s.a.cab=cl(s.a.cab+.16,1,99);const w=p.rol.r==='tit'?.3:.13;for(const q of['def','gam','pas','vel','fis'])s.a[q]=cl(s.a[q]+w*(q==='vel'||q==='fis'?.5:1)*ganancia(s,q)/1.4,1,99);
+    s.an=cl(s.an+an*q);
+    s.en=cl(s.en-(p.rol.r==='tit'?21:9)*q);
+    s.a.cab=cl(s.a.cab+.16*q,1,99);const w=(p.rol.r==='tit'?.3:.13)*q;for(const k of['def','gam','pas','vel','fis'])s.a[k]=cl(s.a[k]+w*(k==='vel'||k==='fis'?.5:1)*ganancia(s,k)/1.4,1,99);
     if(p.g)meta(s,'primergol');if(p.rol.r==='tit')meta(s,'titular');
     if(p.cla&&p.g)meta(s,'clasico');
     if(s.cat===7){
       if(!s.tot.pjP)s.debut=1;
       s.tot.pjP++;s.tot.gP+=p.g;meta(s,'debut');if(p.g)meta(s,'golprimera');
-      s.hin=cl(s.hin+(nota-6.6)*1.1+p.g*.6*(1-s.hin/130)+(p.cla?p.g*4:0));k.hin=s.hin;
-      if(s.hin>=88&&k.pj>=80)meta(s,'idolo');
+      s.hin=cl(s.hin+((nota-6.6)*1.1+p.g*.6*(1-s.hin/130))*q+(p.cla?p.g*4:0));k.hin=s.hin;
+      if(s.hin>=88&&k.pj>=150)meta(s,'idolo');
       if(media(s)>=80&&nota>7.5&&s.edad>=18)meta(s,'seleccion');
     }
-    if(s.rie>0&&Math.random()<.24){lesionar(s,ri(4,7)+1);s.a.fis=cl(s.a.fis-1.2,1,99);p.les=s.les-1;p.rec=1}
-    else if(Math.random()<(s.en<20?.06:.012)*(s.tiene.kine?.55:1)&&!s.les){lesionar(s,(Math.random()<.07&&s.edad>=17?ri(8,11):ri(1,4))+1);p.les=s.les-1}
-  }else if(p.rol.r==='afu'){s.an=cl(s.an-5);s.cf=cl(s.cf+(s.hecho.some(h=>h in ATR)?4.2:-1))}
+    if(s.rie>0&&Math.random()<.24){lesionar(s,largo(s,ri(4,7))+1);s.a.fis=cl(s.a.fis-1.2,1,99);p.les=s.les-1;p.rec=1}
+    else if(Math.random()<(s.en<20?.06:.012)*q*(s.tiene.kine?.55:1)&&!s.les){lesionar(s,largo(s,Math.random()<.07&&s.edad>=17?ri(8,11):ri(1,4))+1);p.les=s.les-1}
+  }else if(p.rol.r==='afu'){s.an=cl(s.an-5*q);s.cf=cl(s.cf+(s.hecho.some(h=>h in ATR)?4.2:-1)*q)}
   // resto de la fecha
   for(const[a,b]of cruces(s)){
     let ga,gb;
@@ -245,26 +252,26 @@ function terminarPartido(s,p){
 }
 function cobrarPrima(s,p){if(p.juega&&p.g&&conVig(s)&&s.con.pr){p.prima=p.g*s.con.pr;s.pl+=p.prima}}
 function avanzar(s,p){
-  const av=[];
+  const av=[],q=paso(s);
   fechaMundo(s,p);
-  if(s.fecha%3===0||s.fecha>=FECHAS-1)punto(s);
-  s.fecha++;s.ratos=3;s.hecho=[];
+  if(tramo(s,3)||s.fecha>=nFechas(s)-1)punto(s);
+  s.fecha++;s.ratos=ratosDe(s);s.hecho=[];
   if(s.les>0)s.les--;
-  s.en=cl(s.en+19+(s.tiene.nutri?6:0)+(s.flags.pension?4:0)+(s.tiene.auto?4:0)-(s.edad>30?5:0));
-  s.fam=cl(s.fam-2.2);s.ami=cl(s.ami-2.6);s.ves=cl(s.ves-1.5-(esCapi(s)?.4:0));if(s.pareja)s.par=cl(s.par-3.5);
-  if(enEscuela(s))s.esc=cl(s.esc-4.4);
-  s.an=cl(s.an+(55-s.an)*.05-(s.fam<30?3:0)-(s.ami<20?2:0));
-  const viaje=s.cat<6?5:0;s.pl=Math.max(0,s.pl+sueldo(s)-viaje-(s.flags.deuda?4:0));
-  if(s.tiene.kiosco)s.pl+=900;
-  if(enEuropa(s)){s.cer=cl((s.cer??60)-(s.tiene.traer?2:4.2)+(conDuo(s)?1:0));s.idi=cl((s.idi??100)+1.3);s.idis[CLUB[s.club].eu]=s.idi;if(s.cer<30)s.an=cl(s.an-4);if(s.idi<40){s.ves=cl(s.ves-1);s.cf=cl(s.cf-.8)}}
+  s.en=cl(s.en+(19+(s.tiene.nutri?6:0)+(s.flags.pension?4:0)+(s.tiene.auto?4:0)-(s.edad>30?5:0))*q);
+  s.fam=cl(s.fam-2.2*q);s.ami=cl(s.ami-2.6*q);s.ves=cl(s.ves-(1.5+(esCapi(s)?.4:0))*q);if(s.pareja)s.par=cl(s.par-3.5*q);
+  if(enEscuela(s))s.esc=cl(s.esc-4.4*q);
+  s.an=cl(s.an+((55-s.an)*.05-(s.fam<30?3:0)-(s.ami<20?2:0))*q);
+  const viaje=s.cat<6?5:0;s.pl=Math.max(0,s.pl+sueldo(s)-(viaje+(s.flags.deuda?4:0))*q);
+  if(s.tiene.kiosco)s.pl+=900*q;
+  if(enEuropa(s)){s.cer=cl((s.cer??60)+((conDuo(s)?1:0)-(s.tiene.traer?2:4.2))*q);s.idi=cl((s.idi??100)+1.3*q);s.idis[CLUB[s.club].eu]=s.idi;if(s.cer<30)s.an=cl(s.an-4*q);if(s.idi<40){s.ves=cl(s.ves-q);s.cf=cl(s.cf-.8*q)}}
   if(s.cat>=6)meta(s,'contrato');
-  if(s.edad>=30){s.a.vel=cl(s.a.vel-.14*(s.edad-28),1);s.a.fis=cl(s.a.fis-.08*(s.edad-28),1)}
+  if(s.edad>=30){s.a.vel=cl(s.a.vel-.14*(s.edad-28)*q,1);s.a.fis=cl(s.a.fis-.08*(s.edad-28)*q,1)}
   // ascenso en plena temporada
-  if(s.fecha<FECHAS&&s.fecha%4===0&&merece(s,s.cat+1)){
+  if(s.fecha<nFechas(s)&&tramo(s,4)&&merece(s,s.cat+1)){
     s.cat++;s.cf=56;s.fo=[];s.dt=elegirDT(s);s.an=cl(s.an+12);av.push({k:'sube',cat:s.cat});
   }
   verCinta(s);
-  if(s.fecha>=FECHAS)s.fin=cierre(s);else ponerCita(s);
+  if(s.fecha>=nFechas(s))s.fin=cierre(s);else ponerCita(s);
   return av;
 }
 // ---- Fin de temporada ----
