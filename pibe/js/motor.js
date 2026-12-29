@@ -46,14 +46,24 @@ function fichar(s,id,cat){
   if(id===s.hincha)s.an=cl(s.an+12);
   temporada(s);ponerAlDia(s);if(antes)mudanza(s,antes);paseDuo(s,antes);
 }
+// juegan todos los de la división: 30 en Primera, 24 en la Nacional y 20 en cada liga de Europa
+const deLiga=c=>(c.eu?EUROS:CLUBES).filter(x=>x.pri===c.pri&&x.eu===c.eu);
+// son 15 fechas, así que no te cruzás con todos: el orden asegura el clásico y, si se puede, a tu rival. 'ya' = con quién jugaste
+function ordenaLiga(s,l,desde=0,ya=[]){
+  const cla=CLASICOS[s.club],riv=s.riv?.club;let mejor=l,pm=-1e9;
+  for(let i=0;i<150&&pm<3;i++){const t=mezcla(l),r=[];for(let f=desde;f<FECHAS;f++){const p=cruces({liga:t},f).find(p=>p.includes(s.club));r.push(p[0]===s.club?p[1]:p[0])}
+    const quiere=x=>!x||x===s.club||ya.includes(x)||!l.some(z=>z.id===x)||r.includes(x),v=(quiere(cla)?2:0)+(quiere(riv)?1:0)-r.filter(x=>ya.includes(x)).length*3;if(v>pm){pm=v;mejor=t}}
+  return mejor}
+// partidas guardadas con torneos de 16: entran los que faltaban, con los puntos de las fechas ya jugadas
+function completaLiga(s){const l=s.liga;if(!l||!s.club||s.fin||l.length!==16)return;const T=deLiga(CLUB[s.club]);if(T.length<=16||l.some(x=>!T.some(c=>c.id===x.id)))return;
+  const ya=Array.from({length:s.fecha},(_,f)=>rival({...s,fecha:f}).id),prom=l.reduce((t,x)=>t+CLUB[x.id].niv,0)/16;
+  for(const c of T)if(!l.some(x=>x.id===c.id)){const x={id:c.id,p:0,j:s.fecha,gf:0,gc:0};for(let i=0;i<s.fecha;i++){const d=(c.niv-prom)*.16,a=poisson(1.18+d),b=poisson(Math.max(.3,1.18-d));x.gf+=a;x.gc+=b;x.p+=a>b?3:a===b?1:0}l.push(x)}
+  s.liga=ordenaLiga(s,l,s.fecha,ya)}
 function temporada(s){
-  const c=CLUB[s.club],pool=mezcla((c.eu?EUROS:CLUBES).filter(x=>x.pri===c.pri&&x.eu===c.eu&&x.id!==s.club)),cla=CLASICOS[s.club];
-  let r=pool.slice(0,15);
-  if(cla&&CLUB[cla].pri===c.pri&&CLUB[cla].eu===c.eu&&!r.some(x=>x.id===cla))r[0]=CLUB[cla];
-  s.liga=mezcla([c,...r]).map(x=>({id:x.id,p:0,j:0,gf:0,gc:0}));
+  s.liga=ordenaLiga(s,deLiga(CLUB[s.club]).map(x=>({id:x.id,p:0,j:0,gf:0,gc:0})));
   s.tor=null;s.mejor=null;s.fecha=0;s.t={pj:0,g:0,as:0,sum:0};s.ratos=3;s.hecho=[];s.evento=null;s.fin=null;temporadaMundo(s);
 }
-// método del círculo: 16 equipos, 15 fechas
+// método del círculo: cada fecha juegan todos, sin repetir rival
 function cruces(s,f=s.fecha){
   const ids=s.liga.map(x=>x.id),n=ids.length,fijo=ids[0],rot=ids.slice(1),k=f%(n-1);
   const v=[...rot.slice(k),...rot.slice(0,k)],l=[fijo,...v],o=[];
@@ -260,7 +270,7 @@ function avanzar(s,p){
 // ---- Fin de temporada ----
 function cierre(s){
   const T=tabla(s),pos=T.findIndex(x=>x.id===s.club)+1,prom=s.t.pj?s.t.sum/s.t.pj:0,m=media(s);
-  const r={pos,prom,edad:s.edad,cat:s.cat,club:s.club,pj:s.t.pj,g:s.t.g,as:s.t.as,notas:[]};
+  const r={pos,n:T.length,prom,edad:s.edad,cat:s.cat,club:s.club,pj:s.t.pj,g:s.t.g,as:s.t.as,notas:[]};
   s.hist.push({edad:s.edad,cat:s.cat,club:s.club,pj:s.t.pj,g:s.t.g,as:s.t.as,prom,pos,l:s.cat===7&&!enEuropa(s)&&!CLUB[s.club].pri?'Primera Nacional':undefined});
   if(pos===1){s.an=cl(s.an+15);if(s.cat===7&&(CLUB[s.club].pri||enEuropa(s))&&s.t.pj>4){s.tot.tit++;meta(s,enEuropa(s)?'ligaeu':'campeon');s.hin=cl(s.hin+12)}r.notas.push(enEuropa(s)?`¡Campeones de la ${nomCat(7,s.club)}!`:`¡Campeones con la ${CATS[s.cat]}!`)}
   cierreMundo(s,r);movidas(s,r);abrirTorneo(s,r);

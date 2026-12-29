@@ -7,11 +7,11 @@ const esSel=c=>!!c&&(c.t==='sel'||!!c.tor);
 function aplicaDiv(s){for(const c of CLUBES)c.pri=s.div?.[c.id]??c.pri0}
 function movidas(s,r){if(s.cat!==7||enEuropa(s))return;const T=tabla(s).map(x=>CLUB[x.id]),pri=CLUB[s.club].pri,esta=new Set(T.map(c=>c.id)),d=s.div??={},otra=CLUBES.filter(c=>c.pri!==pri&&!esta.has(c.id));
   const van=pri?T.slice(-2):T.slice(0,2),vienen=(pri?otra.map(c=>[c.niv+rnd(0,2),c]).sort((a,b)=>b[0]-a[0]).map(x=>x[1]):mezcla(otra.filter(c=>c.niv<=3))).slice(0,2);
-  if(pri){if(r.pos>=15)r.desc=1;else r.notas.push(`Descendieron ${van.map(c=>c.n).join(' y ')}.`)}else if(r.pos<=2)r.asc=1;
+  if(pri){if(r.pos>r.n-2)r.desc=1;else r.notas.push(`Descendieron ${van.map(c=>c.n).join(' y ')}.`)}else if(r.pos<=2)r.asc=1;
   for(const c of van)d[c.id]=pri?0:1;for(const c of vienen)d[c.id]=pri?1:0;aplicaDiv(s);
   if(r.desc){s.hin=cl(s.hin-12);s.an=cl(s.an-18);s.ves=cl(s.ves-6);s.flags.bajo=s.club;r.notas.push('Se fueron al descenso. En el vestuario nadie prende la luz.')}
   if(r.asc){s.an=cl(s.an+20);s.hin=cl(s.hin+(s.flags.bajo===s.club?30:14));meta(s,'ascenso');r.notas.push(s.flags.bajo===s.club?'¡Ascendieron! Te quedaste cuando se fueron todos, y la gente lo canta.':'¡Ascendieron a Primera! La caravana llega hasta la ruta.');delete s.flags.bajo}}
-const enPeligro=s=>s.cat===7&&!enEuropa(s)&&CLUB[s.club].pri&&s.fecha>=9&&tabla(s).findIndex(x=>x.id===s.club)>=13;
+const enPeligro=s=>s.cat===7&&!enEuropa(s)&&CLUB[s.club].pri&&s.fecha>=9&&tabla(s).findIndex(x=>x.id===s.club)>=s.liga.length-4;
 
 // ---------- Mundial y Copa América ----------
 [['fr','Francia','liso','#1b3a8c','#ffffff',5],['esp','España','liso','#c8102e','#14295c',5],['ing','Inglaterra','liso','#ffffff','#14295c',5],['por','Portugal','liso','#a8142c','#0f6b3f',5],['ale','Alemania','liso','#ffffff','#15151a',4],['hol','Países Bajos','liso','#f07a1a','#ffffff',4],['cro','Croacia','bastones','#d8102a','#ffffff',4],['bel','Bélgica','liso','#c8102e','#15151a',4],['mar','Marruecos','liso','#a8142c','#0f6b3f',4],['sen','Senegal','liso','#ffffff','#0f7a41',3],['jap','Japón','liso','#1b3a8c','#ffffff',3],['mex','México','liso','#0f6b3f','#ffffff',3],['eeuu','Estados Unidos','liso','#ffffff','#1b3a8c',3],['cor','Corea del Sur','liso','#d8102a','#ffffff',3],['nig','Nigeria','liso','#0f7a41','#ffffff',3],['aus','Australia','liso','#0f6b3f','#ffffff',2],['cri','Costa Rica','liso','#c8102e','#ffffff',2],['pan','Panamá','liso','#c8102e','#ffffff',2]].forEach(([id,n,dib,c1,c2,niv])=>CLUB[id]={id,n,dib,c1,c2,niv,ciudad:'',ext:1});
@@ -99,8 +99,8 @@ const LABUR={fis:{n:'Físico',d:'Doble turno',f:{fis:16,ani:-4}},tac:{n:'Táctic
 const CAMBIOS={nueve:{n:'Meter un delantero',a:.45,b:.3},cinco:{n:'Meter un cinco',a:-.25,b:-.45},grito:{n:'Dejar a los mismos y hablarles fuerte',a:0,b:0}};
 function dtClub(s){CLUB.barr={id:'barr',n:'La Canchita',ciudad:'',dib:CLUB[s.hincha].dib,c1:CLUB[s.hincha].c1,c2:CLUB[s.hincha].c2,niv:2,ext:1}}
 function dtNuevo(s,modo,club){const yo=modo==='bar'?'barr':club;dtClub(s);
-  const c=CLUB[yo],ids=modo==='bar'?NBAR.map((_,i)=>'bar'+i):mezcla((c.eu?EUROS:CLUBES).filter(x=>x.id!==yo&&x.pri===c.pri&&x.eu===c.eu)).slice(0,15).map(x=>x.id),v=s.dtm;
-  s.dtm={modo,club:yo,temp:(v?.temp||0)+1,tit:v?.tit||0,pj:v?.pj||0,pg:v?.pg||0,fecha:0,liga:mezcla([yo,...ids]).map(id=>({id,p:0,j:0,gf:0,gc:0})),ani:62,fis:78,tac:40,dir:58,lab:null,est:null,ult:null,joya:modo==='bar'?{n:pick(NOMB),look:lookAzar(),g:0}:null,ex:modo==='bar'?6:cl(Math.round(11.5-c.niv*1.9),1,12)};dtSemana(s);return s.dtm}
+  const c=CLUB[yo],ids=modo==='bar'?NBAR.map((_,i)=>'bar'+i):mezcla(deLiga(c)).map(x=>x.id).filter(i=>i!==yo),v=s.dtm;
+  s.dtm={modo,club:yo,temp:(v?.temp||0)+1,tit:v?.tit||0,pj:v?.pj||0,pg:v?.pg||0,fecha:0,liga:mezcla([yo,...ids]).map(id=>({id,p:0,j:0,gf:0,gc:0})),ani:62,fis:78,tac:40,dir:58,lab:null,est:null,ult:null,joya:modo==='bar'?{n:pick(NOMB),look:lookAzar(),g:0}:null,ex:modo==='bar'?6:Math.max(1,Math.round((11.5-(c.eu?c.niv-4:c.niv)*1.9)*(ids.length+1)/16))};dtSemana(s);return s.dtm}
 function dtSemana(s){const D=s.dtm;D.lab=null;D.est=pick(Object.keys(ESTILO))}
 const dtRival=s=>rival({...s,liga:s.dtm.liga,fecha:s.dtm.fecha,club:s.dtm.club});
 function dtTrabajo(s,k){const D=s.dtm;if(D.lab)return;D.lab=k;for(const[q,v]of Object.entries(LABUR[k].f))D[q]=cl(D[q]+v)}

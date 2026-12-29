@@ -35,7 +35,7 @@ function ponerAlDia(s){
   s.xp??={};s.eq??=[];s.pend??=[];s.avisos??=[];s.am??=0;s.sus??=0;s.sel??={pj:0,g:0};s.tar??={am:0,ro:0};
   if(s.club&&!s.riv)s.riv={nom:pick(COMPAS),look:lookAzar(),m:Math.min(80,media(s)+rnd(1,4)),tal:rnd(.93,1.12),rel:45,club:s.club,cat:s.cat,num:9,deb:s.edad>=21&&s.cat===7?s.edad:0,duelo:[0,0],t:{g:0}};
   if(s.duo){s.duo.m0??=s.duo.m;s.duo.jd??={};s.duo.ent??=0}if(s.club&&!s.prog?.length)punto(s);
-  aplicaDiv(s);if(s.dtm?.modo==='bar')dtClub(s)
+  aplicaDiv(s);completaLiga(s);if(s.dtm?.modo==='bar')dtClub(s)
   if(s.club&&s.liga&&!s.gole)armarGoleadores(s);
   if(s.cat===7&&s.copa===undefined)s.copa=null;
   return s;
@@ -97,7 +97,7 @@ function temporadaMundo(s){armarGoleadores(s);s.am=0;s.cita=null;if(s.duo)s.duo.
   s.copa=s.cat===7&&!enEuropa(s)?{viva:1,r:0,v:[]}:null;s.lib=s.cat===7&&!enEuropa(s)&&s.clasif===s.club?{viva:1,r:0,v:[]}:null;s.champ=enEuropa(s)&&s.clasif===s.club?{viva:1,r:0,v:[]}:null;s.clasif=null}
 function cierreMundo(s,r){
   const G=goleadores(s);if(G[0].yo||G.find(x=>x.yo).g===G[0].g&&G[0].g>0){r.notas.push(`Goleador del torneo, con ${s.t.g} goles.`);s.hin=cl(s.hin+(s.cat===7?8:0));if(s.cat===7)meta(s,'goleador')}
-  if(s.cat===7&&r.pos<=5&&CLUB[s.club].pri){s.clasif=s.club;r.notas.push('Clasificaron a la Libertadores.')}
+  if(s.cat===7&&r.pos<=6&&CLUB[s.club].pri){s.clasif=s.club;r.notas.push('Clasificaron a la Libertadores.')}
   if(enEuropa(s)&&r.pos<=4){s.clasif=s.club;r.notas.push('Clasificaron a la Champions.')}
   const d=s.duo,v=s.riv;
   if(d&&conDuo(s)&&d.t.pj)r.notas.push(`${d.apodo} terminó con ${d.t.g} ${d.t.g===1?'gol':'goles'} y ${d.t.as} ${d.t.as===1?'asistencia':'asistencias'} a tu lado.`);
